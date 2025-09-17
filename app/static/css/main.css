@@ -1,0 +1,321 @@
+/* AI Music Empire - Main Styles */
+
+/* Base Styles */
+:root {
+    --primary-color: #0d6efd;
+    --secondary-color: #6c757d;
+    --success-color: #198754;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --dark-color: #212529;
+    --light-color: #f8f9fa;
+}
+
+/* Dark Theme (Default) */
+[data-bs-theme="dark"] {
+    --bs-body-bg: #1a1a1a;
+    --bs-body-color: #ffffff;
+    --bs-secondary-bg: #2d3436;
+    --bs-tertiary-bg: #3a3f44;
+}
+
+/* Light Theme */
+[data-bs-theme="light"] {
+    --bs-body-bg: #ffffff;
+    --bs-body-color: #212529;
+    --bs-secondary-bg: #f8f9fa;
+    --bs-tertiary-bg: #e9ecef;
+}
+
+/* AI Theme */
+[data-bs-theme="ai"] {
+    --bs-body-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --bs-body-color: #ffffff;
+    --bs-secondary-bg: rgba(255, 255, 255, 0.1);
+    --bs-tertiary-bg: rgba(255, 255, 255, 0.05);
+}
+
+/* Sidebar Styles */
+.sidebar {
+    min-height: 100vh;
+    border-right: 1px solid var(--bs-secondary-bg);
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.75);
+    padding: 0.5rem 1rem;
+    margin-bottom: 0.25rem;
+    border-radius: 0.375rem;
+    transition: all 0.2s ease;
+}
+
+.sidebar .nav-link:hover {
+    color: #ffffff;
+    background-color: var(--bs-secondary-bg);
+    text-decoration: none;
+}
+
+.sidebar .nav-link.active {
+    color: #ffffff;
+    background-color: var(--primary-color);
+}
+
+.sidebar .nav-link i {
+    width: 1.25rem;
+    text-align: center;
+}
+
+.sidebar-heading {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 2rem;
+}
+
+/* Theme Switcher */
+.theme-switcher .btn {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.theme-switcher .btn.active {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Content Area */
+.content-wrapper {
+    min-height: calc(100vh - 76px);
+}
+
+/* Cards */
+.card {
+    border: 1px solid var(--bs-secondary-bg);
+    background-color: var(--bs-tertiary-bg);
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    background-color: var(--bs-secondary-bg);
+    border-bottom: 1px solid var(--bs-secondary-bg);
+    font-weight: 600;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+    background-color: #0b5ed7;
+    border-color: #0a58ca;
+}
+
+/* Form Controls */
+.form-control {
+    background-color: var(--bs-secondary-bg);
+    border: 1px solid var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+}
+
+.form-control:focus {
+    background-color: var(--bs-secondary-bg);
+    border-color: var(--primary-color);
+    color: var(--bs-body-color);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.form-select {
+    background-color: var(--bs-secondary-bg);
+    border: 1px solid var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+}
+
+/* Badges */
+.badge {
+    font-size: 0.75rem;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.breadcrumb-item a:hover {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+/* Tables */
+.table {
+    color: var(--bs-body-color);
+}
+
+.table thead th {
+    border-bottom: 2px solid var(--bs-secondary-bg);
+    color: rgba(255, 255, 255, 0.75);
+    font-weight: 600;
+}
+
+.table tbody td {
+    border-bottom: 1px solid var(--bs-secondary-bg);
+}
+
+/* Progress Bars */
+.progress {
+    background-color: var(--bs-secondary-bg);
+    border-radius: 0.375rem;
+}
+
+/* Alerts */
+.alert {
+    border: 1px solid var(--bs-secondary-bg);
+    border-radius: 0.5rem;
+}
+
+/* Dropdowns */
+.dropdown-menu {
+    background-color: var(--bs-secondary-bg);
+    border: 1px solid var(--bs-tertiary-bg);
+}
+
+.dropdown-item {
+    color: var(--bs-body-color);
+}
+
+.dropdown-item:hover {
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+}
+
+/* Modals */
+.modal-content {
+    background-color: var(--bs-secondary-bg);
+    border: 1px solid var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+}
+
+/* Responsive Design */
+@media (max-width: 767.98px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 280px;
+        z-index: 1040;
+        transition: left 0.3s ease;
+    }
+
+    .sidebar.show {
+        left: 0;
+    }
+
+    .content-wrapper {
+        margin-left: 0;
+    }
+}
+
+/* Custom Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Status Indicators */
+.status-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+}
+
+.status-online {
+    background-color: var(--success-color);
+}
+
+.status-offline {
+    background-color: var(--danger-color);
+}
+
+.status-busy {
+    background-color: var(--warning-color);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bs-secondary-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bs-tertiary-bg);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary-color);
+}
+
+/* Loading States */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid var(--primary-color);
+    border-top: 2px solid transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Utility Classes */
+.text-gradient {
+    background: linear-gradient(45deg, var(--primary-color), var(--success-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.glass-effect {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.shadow-glow {
+    box-shadow: 0 0 20px rgba(13, 110, 253, 0.3);
+}

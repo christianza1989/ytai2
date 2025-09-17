@@ -1,0 +1,11 @@
+Flask
+python-dotenv
+Flask-SQLAlchemy
+alembic
+celery
+redis
+requests
+google-api-python-client
+google-auth-oauthlib
+google-generativeai
+cryptography

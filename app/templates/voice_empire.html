@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Voice Empire - AI Music Empire{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0">🎤 Voice Empire</h1>
+                    <p class="text-muted">Create unique voice branding for your AI music empire</p>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-outline-primary" onclick="refreshVoices()">
+                        <i class="fas fa-sync-alt"></i> Refresh Voices
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Characters Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🎭 Your Voice Characters</h5>
+                </div>
+                <div class="card-body">
+                    <div id="voice-characters-container">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                            <p>Loading voice characters...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Voices Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🎤 Available Voices</h5>
+                </div>
+                <div class="card-body">
+                    <div id="available-voices-container">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                            <p>Loading available voices...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Text-to-Speech Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🗣️ Text-to-Speech Generator</h5>
+                </div>
+                <div class="card-body">
+                    <form id="tts-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="voice-select" class="form-label">Select Voice Character</label>
+                                    <select class="form-select" id="voice-select" required>
+                                        <option value="">Choose a voice...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="text-input" class="form-label">Text to Synthesize</label>
+                                    <textarea class="form-control" id="text-input" rows="3"
+                                              placeholder="Enter the text you want to convert to speech..."
+                                              required></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Voice Settings -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <h6>Voice Settings</h6>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="stability-slider" class="form-label">
+                                    Stability: <span id="stability-value">0.5</span>
+                                </label>
+                                <input type="range" class="form-range" id="stability-slider"
+                                       min="0" max="1" step="0.1" value="0.5">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="similarity-slider" class="form-label">
+                                    Similarity: <span id="similarity-value">0.8</span>
+                                </label>
+                                <input type="range" class="form-range" id="similarity-slider"
+                                       min="0" max="1" step="0.1" value="0.8">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="style-slider" class="form-label">
+                                    Style: <span id="style-value">0.0</span>
+                                </label>
+                                <input type="range" class="form-range" id="style-slider"
+                                       min="0" max="1" step="0.1" value="0.0">
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check mt-4">
+                                    <input class="form-check-input" type="checkbox" id="speaker-boost" checked>
+                                    <label class="form-check-label" for="speaker-boost">
+                                        Speaker Boost
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary" id="generate-btn">
+                                    <i class="fas fa-play"></i> Generate Speech
+                                </button>
+                                <button type="button" class="btn btn-secondary ms-2" id="preview-btn" disabled>
+                                    <i class="fas fa-volume-up"></i> Preview
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Audio Player -->
+                    <div id="audio-player" class="mt-3" style="display: none;">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Generated Audio</h6>
+                                <audio id="generated-audio" controls class="w-100"></audio>
+                                <div class="mt-2">
+                                    <button class="btn btn-sm btn-outline-success" onclick="downloadAudio()">
+                                        <i class="fas fa-download"></i> Download
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Voice Character Modal -->
+<div class="modal fade" id="createCharacterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create Voice Character</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="create-character-form">
+                    <div class="mb-3">
+                        <label for="character-name" class="form-label">Character Name</label>
+                        <input type="text" class="form-control" id="character-name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="character-voice" class="form-label">Select Voice</label>
+                        <select class="form-select" id="character-voice" required>
+                            <option value="">Choose a voice...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="character-description" class="form-label">Description (Optional)</label>
+                        <textarea class="form-control" id="character-description" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="createVoiceCharacter()">Create Character</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/voice_empire.js') }}"></script>
+{% endblock %}

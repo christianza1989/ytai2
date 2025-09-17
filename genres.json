@@ -1,0 +1,136 @@
+{
+  "genres": {
+    "electronic": {
+      "name": "Electronic",
+      "subgenres": [
+        "Techno",
+        "House",
+        "Trance",
+        "Dubstep",
+        "Ambient",
+        "Synthwave",
+        "Electro",
+        "Drum and Bass"
+      ]
+    },
+    "rock": {
+      "name": "Rock",
+      "subgenres": [
+        "Classic Rock",
+        "Alternative Rock",
+        "Indie Rock",
+        "Punk Rock",
+        "Progressive Rock",
+        "Hard Rock",
+        "Grunge",
+        "Post-Rock"
+      ]
+    },
+    "pop": {
+      "name": "Pop",
+      "subgenres": [
+        "Pop",
+        "Dance Pop",
+        "Synth Pop",
+        "Indie Pop",
+        "Power Pop",
+        "Teen Pop",
+        "Chamber Pop",
+        "Dream Pop"
+      ]
+    },
+    "hip-hop": {
+      "name": "Hip-Hop",
+      "subgenres": [
+        "Hip-Hop",
+        "Rap",
+        "Trap",
+        "Boom Bap",
+        "West Coast",
+        "East Coast",
+        "Conscious Hip-Hop",
+        "Alternative Hip-Hop"
+      ]
+    },
+    "classical": {
+      "name": "Classical",
+      "subgenres": [
+        "Classical",
+        "Baroque",
+        "Romantic",
+        "Contemporary Classical",
+        "Opera",
+        "Chamber Music",
+        "Symphonic",
+        "Minimalist"
+      ]
+    },
+    "jazz": {
+      "name": "Jazz",
+      "subgenres": [
+        "Jazz",
+        "Bebop",
+        "Cool Jazz",
+        "Free Jazz",
+        "Fusion",
+        "Smooth Jazz",
+        "Latin Jazz",
+        "Modal Jazz"
+      ]
+    },
+    "ambient": {
+      "name": "Ambient",
+      "subgenres": [
+        "Ambient",
+        "Dark Ambient",
+        "Space Ambient",
+        "Drone",
+        "New Age",
+        "Soundscape",
+        "Experimental Ambient",
+        "Nature Sounds"
+      ]
+    },
+    "folk": {
+      "name": "Folk",
+      "subgenres": [
+        "Folk",
+        "Folk Rock",
+        "Indie Folk",
+        "Traditional Folk",
+        "Contemporary Folk",
+        "Folk Pop",
+        "Bluegrass",
+        "Celtic"
+      ]
+    }
+  },
+  "moods": [
+    "Energetic",
+    "Calm",
+    "Melancholic",
+    "Uplifting",
+    "Dark",
+    "Bright",
+    "Intense",
+    "Peaceful",
+    "Aggressive",
+    "Dreamy",
+    "Nostalgic",
+    "Futuristic"
+  ],
+  "instruments": [
+    "Piano",
+    "Guitar",
+    "Drums",
+    "Bass",
+    "Violin",
+    "Synthesizer",
+    "Strings",
+    "Brass",
+    "Woodwinds",
+    "Percussion",
+    "Vocals",
+    "Electronic Beats"
+  ]
+}

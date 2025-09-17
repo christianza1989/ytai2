@@ -1,0 +1,351 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Music Queue - AI Music Empire{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+<li class="breadcrumb-item active">Music Queue</li>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Header -->
+        <div class="col-12 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-music me-2"></i>
+                        Music Queue
+                    </h2>
+                    <p class="text-muted mt-1">Manage pre-generated tracks for efficient automation</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-success" onclick="refreshQueue()">
+                        <i class="fas fa-sync-alt me-2"></i>
+                        Refresh
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="showQueueStats()">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Stats
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Queue Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-music fa-2x text-success mb-2"></i>
+                    <h3 class="text-success" id="availableCount">0</h3>
+                    <p class="text-muted mb-0">Available Tracks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                    <h3 class="text-warning" id="usedCount">0</h3>
+                    <p class="text-muted mb-0">Used Tracks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-star fa-2x text-info mb-2"></i>
+                    <h3 class="text-info" id="avgQuality">0.0</h3>
+                    <p class="text-muted mb-0">Avg Quality Score</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-percentage fa-2x text-primary mb-2"></i>
+                    <h3 class="text-primary" id="successRate">0%</h3>
+                    <p class="text-muted mb-0">Success Rate</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Queue Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Queued Tracks</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="queueTable">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Genre</th>
+                                    <th>Mood</th>
+                                    <th>Quality</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="queueTableBody">
+                                <!-- Tracks will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="text-center py-5 d-none">
+                        <i class="fas fa-music fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">No Tracks in Queue</h5>
+                        <p class="text-muted">Generate some music to populate the queue</p>
+                        <a href="/music-generator" class="btn btn-primary">Generate Music</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Track Player Modal -->
+<div class="modal fade" id="trackPlayerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="trackPlayerTitle">Track Player</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <audio id="trackAudioPlayer" controls class="w-100 mb-3">
+                        Your browser does not support the audio element.
+                    </audio>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Title:</strong> <span id="trackTitle"></span></p>
+                            <p><strong>Genre:</strong> <span id="trackGenre"></span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Mood:</strong> <span id="trackMood"></span></p>
+                            <p><strong>Quality Score:</strong> <span id="trackQuality"></span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="prioritizeTrack()">
+                    <i class="fas fa-star me-2"></i>
+                    Prioritize
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Music Queue Management
+let currentTrackId = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadQueue();
+});
+
+// Load queue data from API
+async function loadQueue() {
+    try {
+        const response = await fetch('/api/music-queue');
+        const data = await response.json();
+
+        if (data.success) {
+            renderQueue(data.tracks);
+            updateStats(data.stats);
+        } else {
+            showNotification('Failed to load queue', 'error');
+        }
+    } catch (error) {
+        console.error('Error loading queue:', error);
+        showNotification('Error loading queue', 'error');
+    }
+}
+
+// Render queue table
+function renderQueue(tracks) {
+    const tbody = document.getElementById('queueTableBody');
+    const emptyState = document.getElementById('emptyState');
+
+    if (tracks.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('d-none');
+        return;
+    }
+
+    emptyState.classList.add('d-none');
+
+    tbody.innerHTML = tracks.map(track => `
+        <tr>
+            <td>
+                <strong>${track.title}</strong>
+            </td>
+            <td>
+                <span class="badge bg-primary">${track.genre || 'N/A'}</span>
+            </td>
+            <td>
+                <span class="badge bg-info">${track.mood || 'N/A'}</span>
+            </td>
+            <td>
+                <div class="d-flex align-items-center">
+                    <div class="progress me-2" style="width: 60px; height: 8px;">
+                        <div class="progress-bar" style="width: ${(track.quality_score || 0) * 100}%"></div>
+                    </div>
+                    <small>${((track.quality_score || 0) * 100).toFixed(0)}%</small>
+                </div>
+            </td>
+            <td>
+                ${getStatusBadge(track.status)}
+            </td>
+            <td>
+                ${new Date(track.created_at).toLocaleDateString()}
+            </td>
+            <td>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" onclick="playTrack(${track.id})" title="Play">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="prioritizeTrack(${track.id})" title="Prioritize">
+                        <i class="fas fa-star"></i>
+                    </button>
+                    <button class="btn btn-outline-danger" onclick="archiveTrack(${track.id})" title="Archive">
+                        <i class="fas fa-archive"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// Update statistics
+function updateStats(stats) {
+    document.getElementById('availableCount').textContent = stats.available || 0;
+    document.getElementById('usedCount').textContent = stats.used || 0;
+    document.getElementById('avgQuality').textContent = (stats.avg_quality || 0).toFixed(1);
+    document.getElementById('successRate').textContent = `${((stats.success_rate || 0) * 100).toFixed(0)}%`;
+}
+
+// Get status badge HTML
+function getStatusBadge(status) {
+    const badges = {
+        'available': '<span class="badge bg-success">Available</span>',
+        'used': '<span class="badge bg-info">Used</span>',
+        'archived': '<span class="badge bg-secondary">Archived</span>',
+        'rejected': '<span class="badge bg-danger">Rejected</span>'
+    };
+    return badges[status] || `<span class="badge bg-secondary">${status}</span>`;
+}
+
+// Play track in modal
+async function playTrack(trackId) {
+    try {
+        // Get track details
+        const response = await fetch(`/api/music-queue/${trackId}`);
+        const data = await response.json();
+
+        if (data.success) {
+            const track = data.track;
+            currentTrackId = trackId;
+
+            // Update modal content
+            document.getElementById('trackPlayerTitle').textContent = track.title;
+            document.getElementById('trackAudioPlayer').src = track.audio_url;
+            document.getElementById('trackTitle').textContent = track.title;
+            document.getElementById('trackGenre').textContent = track.genre || 'N/A';
+            document.getElementById('trackMood').textContent = track.mood || 'N/A';
+            document.getElementById('trackQuality').textContent = `${((track.quality_score || 0) * 100).toFixed(0)}%`;
+
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('trackPlayerModal'));
+            modal.show();
+        }
+    } catch (error) {
+        showNotification('Error loading track', 'error');
+    }
+}
+
+// Prioritize track (increase quality score)
+async function prioritizeTrack(trackId = currentTrackId) {
+    if (!trackId) return;
+
+    try {
+        const response = await fetch(`/api/music-queue/${trackId}/prioritize`, {
+            method: 'POST'
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            showNotification('Track prioritized', 'success');
+            loadQueue();
+        } else {
+            showNotification('Failed to prioritize track', 'error');
+        }
+    } catch (error) {
+        showNotification('Error prioritizing track', 'error');
+    }
+}
+
+// Archive track
+async function archiveTrack(trackId) {
+    if (!confirm('Are you sure you want to archive this track? It will no longer be available for automation.')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/music-queue/${trackId}/archive`, {
+            method: 'POST'
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            showNotification('Track archived', 'success');
+            loadQueue();
+        } else {
+            showNotification('Failed to archive track', 'error');
+        }
+    } catch (error) {
+        showNotification('Error archiving track', 'error');
+    }
+}
+
+// Refresh queue
+function refreshQueue() {
+    showNotification('Refreshing queue...', 'info');
+    loadQueue();
+    setTimeout(() => {
+        showNotification('Queue refreshed', 'success');
+    }, 1000);
+}
+
+// Show queue statistics
+function showQueueStats() {
+    // In a real implementation, this would show detailed statistics
+    showNotification('Queue statistics feature coming soon', 'info');
+}
+
+// Notification helper
+function showNotification(message, type = 'info') {
+    if (window.themeManager) {
+        window.themeManager.showNotification(message, type);
+    } else {
+        alert(message);
+    }
+}
+</script>
+{% endblock %}

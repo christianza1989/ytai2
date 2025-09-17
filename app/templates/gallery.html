@@ -1,0 +1,194 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Music Gallery - AI Music Empire{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+<li class="breadcrumb-item active">Music Gallery</li>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">
+                    <i class="fas fa-music me-2"></i>
+                    Music Gallery
+                </h2>
+                <div class="d-flex gap-2">
+                    <a href="/music-generator" class="btn btn-success">
+                        <i class="fas fa-plus me-2"></i>
+                        Generate Music
+                    </a>
+                    <button class="btn btn-outline-primary" id="clearFiltersBtn">
+                        <i class="fas fa-eraser me-2"></i>
+                        Clear Filters
+                    </button>
+                </div>
+            </div>
+            <p class="text-muted mt-1">Manage and organize your AI-generated music tracks</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-music fa-2x text-primary mb-2"></i>
+                    <h3 class="text-primary" id="totalTracksCount">0</h3>
+                    <p class="text-muted mb-0">Total Tracks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                    <h3 class="text-success" id="availableTracksCount">0</h3>
+                    <p class="text-muted mb-0">Available</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                    <h3 class="text-info" id="usedTracksCount">0</h3>
+                    <p class="text-muted mb-0">Used</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                    <h3 class="text-warning" id="avgQualityScore">0.00</h3>
+                    <p class="text-muted mb-0">Avg Quality</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="statusFilter" class="form-label">Status</label>
+                            <select class="form-select" id="statusFilter">
+                                <option value="all">All Status</option>
+                                <option value="available">Available</option>
+                                <option value="used">Used</option>
+                                <option value="archived">Archived</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="genreFilter" class="form-label">Genre</label>
+                            <select class="form-select" id="genreFilter">
+                                <option value="all">All Genres</option>
+                                <!-- Genres will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="searchInput" class="form-label">Search</label>
+                            <input type="text" class="form-control" id="searchInput" placeholder="Search tracks...">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="sortSelect" class="form-label">Sort By</label>
+                            <select class="form-select" id="sortSelect">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="quality_score_desc">Highest Quality</option>
+                                <option value="quality_score_asc">Lowest Quality</option>
+                                <option value="title">Title A-Z</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gallery Container -->
+    <div class="row">
+        <div class="col-12">
+            <div id="galleryContainer" class="row">
+                <!-- Tracks will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Track Card Template -->
+<template id="trackCardTemplate">
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="card-title track-title mb-0">Track Title</h6>
+                    <span class="badge status-badge">Status</span>
+                </div>
+
+                <div class="mb-2">
+                    <small class="text-muted">
+                        <i class="fas fa-tag me-1"></i>
+                        <span class="track-genre">Genre</span> •
+                        <i class="fas fa-moon me-1"></i>
+                        <span class="track-mood">Mood</span>
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <small class="text-muted">Quality Score</small>
+                        <small class="quality-text">0%</small>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar quality-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <audio controls class="track-audio w-100" style="height: 40px;">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+
+                <div class="mt-auto">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success btn-sm generate-video-btn" title="Generate Video" data-track-id="{{ track.id }}">
+                            <i class="fas fa-video me-1"></i>
+                            Generate Video
+                        </button>
+                        <div class="btn-group w-100" role="group">
+                            <button class="btn btn-outline-primary btn-sm play-btn" title="Play">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button class="btn btn-outline-warning btn-sm prioritize-btn" title="Prioritize">
+                                <i class="fas fa-star"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm archive-btn" title="Archive">
+                                <i class="fas fa-archive"></i>
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm delete-btn" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script src="{{ url_for('static', filename='js/music_gallery.js') }}"></script>
+<script src="{{ url_for('static', filename='js/video_creation_modal.js') }}"></script>
+
+<!-- Include Video Creation Modal -->
+{% include 'video_creation_modal.html' %}
+{% endblock %}

@@ -1,0 +1,2708 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Music Generator - Suno AI{% endblock %}
+
+{% block extra_css %}
+<style>
+/* 50/50 Layout: Controls Left, Players Right */
+.suno-container .col-lg-6 {
+    padding: 0 15px;
+}
+
+.suno-container .col-lg-6:first-child {
+    padding-right: 25px;
+    border-right: 2px solid #e0e0e0;
+}
+
+.suno-container .col-lg-6:last-child {
+    padding-left: 25px;
+    min-height: 600px;
+}
+
+.tracks-container {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    min-height: 400px;
+}
+
+/* Right column placeholder styling */
+.col-lg-6:last-child {
+    display: flex;
+    flex-direction: column;
+}
+
+.col-lg-6:last-child .tracks-container {
+    flex-grow: 1;
+}
+
+/* Add Generating Animation for Players */
+.generating-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #fff8dc;
+    border: 2px dashed #ffc107;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.generating-text {
+    color: #ffc107;
+    font-weight: 600;
+    animation: pulse 1.5s infinite;
+}
+
+/* Track Loading States */
+.track-loading {
+    opacity: 0.7;
+}
+
+.track-loading .track-card {
+    background: #fffdf0;
+    border: 2px dashed #ffc107;
+}
+
+.track-loading .generating-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    color: #ffc107;
+    font-weight: 600;
+    animation: pulse 1.5s infinite;
+}
+
+.track-ready {
+    opacity: 1;
+}
+
+.track-ready .track-card {
+    background: #f8fff8;
+    border: 2px solid #28a745;
+    transition: all 0.3s ease;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .suno-container .col-lg-6:first-child {
+        border-right: none;
+        margin-bottom: 20px;
+        padding-right: 15px;
+        border-bottom: 2px solid #e0e0e0;
+        padding-bottom: 20px;
+    }
+
+    .suno-container .col-lg-6:last-child {
+        padding-left: 15px;
+    }
+
+    .mode-selector {
+        justify-content: center;
+    }
+}
+
+/* Simplified Suno-Style Music Generator */
+.suno-container {
+    max-width: 100%;
+    margin: 0;
+    padding: 20px;
+}
+
+.generation-mode {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 30px;
+    color: white;
+    text-align: center;
+}
+
+.mode-selector {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-start;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.mode-card {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+}
+
+.mode-card:hover, .mode-card.active {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: #00d4ff;
+    transform: translateY(-2px);
+}
+
+.prompt-section {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.custom-section {
+    background: #f8f9ff;
+    border: 2px dashed #667eea;
+    border-radius: 12px;
+    padding: 25px;
+    margin-top: 20px;
+    display: none;
+}
+
+.custom-section.active {
+    display: block;
+}
+
+.specialized-section {
+    background: #f0f8ff;
+    border: 2px dashed #4a90e2;
+    border-radius: 12px;
+    padding: 25px;
+    margin-top: 20px;
+}
+
+.category-card {
+    background: white;
+    border: 2px solid #e1e8ed;
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    height: 100%;
+}
+
+.category-card:hover {
+    border-color: #4a90e2;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(74, 144, 226, 0.2);
+}
+
+.category-card.active {
+    border-color: #4a90e2;
+    background: #f0f8ff;
+    box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+}
+
+.category-card i {
+    color: #4a90e2;
+}
+
+.selected-category-details {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+    border: 1px solid #e1e8ed;
+}
+
+.batch-results .tracks-grid {
+    /* Use Bootstrap row/col system instead of CSS Grid */
+}
+
+.batch-track-card {
+    border: 1px solid #e1e8ed;
+    transition: all 0.3s ease;
+}
+
+.batch-track-card:hover {
+    border-color: #4a90e2;
+    box-shadow: 0 4px 15px rgba(74, 144, 226, 0.2);
+}
+
+.batch-stats .badge {
+    font-size: 0.85em;
+}
+
+.audio-player audio {
+    border-radius: 8px;
+}
+
+.prompt-textarea {
+    border: 2px solid #e1e5e9;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 16px;
+    min-height: 120px;
+    resize: vertical;
+}
+
+.prompt-textarea:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.generate-section {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.generate-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 50px;
+    color: white;
+    font-weight: 600;
+    font-size: 18px;
+    padding: 15px 40px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.generate-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.generate-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.tracks-container {
+    display: none;
+    margin-top: 30px;
+}
+
+.track-card {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #667eea;
+}
+
+.track-player {
+    background: #f8f9ff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 15px;
+}
+
+.waveform-placeholder {
+    background: #e1e5e9;
+    height: 60px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    margin: 15px 0;
+}
+
+.progress-bar {
+    background: #e1e5e9;
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.generation-status {
+    display: none;
+    text-align: center;
+    margin: 20px 0;
+}
+
+.spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(102, 126, 234, 0.3);
+    border-radius: 50%;
+    border-top-color: #667eea;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Model Selection Bar */
+.model-selection-bar {
+    background: white;
+    border-radius: 12px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #667eea;
+}
+
+.model-selection-bar .form-select {
+    min-width: 300px;
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-weight: 500;
+}
+
+.model-selection-bar .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="suno-container">
+    <!-- Header -->
+    <div class="generation-mode">
+        <h2><i class="fas fa-music me-2"></i>Suno AI Music Generator</h2>
+        <p class="mb-0">Create professional music with AI. Choose your mode and describe your vision.</p>
+    </div>
+
+    <!-- Model Selection Bar -->
+    <div class="model-selection-bar">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <label class="form-label fw-bold text-dark mb-0">
+                    <i class="fas fa-microchip me-2"></i>Suno AI Model:
+                </label>
+            </div>
+            <div class="col-auto">
+                <select class="form-select" id="sunoModelSelect" onchange="updateModelInfo()">
+                    <option value="V4_5PLUS" selected>V4.5 PLUS - Premium quality (up to 8min)</option>
+                    <option value="V4_5">V4.5 - Superior genre blending (up to 8min)</option>
+                    <option value="V4">V4 - Best audio quality (up to 4min)</option>
+                    <option value="V3_5">V3.5 - Creative diversity (up to 4min)</option>
+                </select>
+            </div>
+            <div class="col">
+                <small class="text-muted" id="modelDescription">
+                    Premium quality with enhanced features and longest duration
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout: Controls Left, Players Right -->
+    <div class="row">
+        <!-- Left Column: All Controls -->
+        <div class="col-lg-6 col-md-6">
+            <!-- Mode Selection -->
+    <div class="mode-selector">
+        <div class="mode-card active" data-mode="simple" onclick="selectMode('simple')">
+            <i class="fas fa-magic fa-2x mb-3"></i>
+            <h5>Simple</h5>
+            <p class="mb-0">Describe your song and let AI handle everything</p>
+        </div>
+        <div class="mode-card" data-mode="custom" onclick="selectMode('custom')">
+            <i class="fas fa-cogs fa-2x mb-3"></i>
+            <h5>Custom</h5>
+            <p class="mb-0">Full control with title, style, and lyrics</p>
+        </div>
+        <div class="mode-card" data-mode="specialized" onclick="selectMode('specialized')">
+            <i class="fas fa-brain fa-2x mb-3"></i>
+            <h5>Specialized</h5>
+            <p class="mb-0">Pre-configured music for study, sleep, work & relaxation</p>
+        </div>
+    </div>
+
+    <!-- Simple Mode -->
+    <div class="prompt-section" id="simpleMode">
+        <h4><i class="fas fa-edit me-2"></i>Describe Your Song</h4>
+        <p class="text-muted mb-3">Tell us what kind of music you want. Be as detailed as possible for best results.</p>
+
+        <textarea class="form-control prompt-textarea" id="simplePrompt"
+                  placeholder="Example: An upbeat pop song about summer love with acoustic guitar, light drums, and a catchy chorus"
+                  maxlength="400"></textarea>
+
+        <div class="d-flex justify-content-between mt-2">
+            <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                Simple mode - max 400 characters
+            </small>
+            <small class="text-muted" id="simpleCharCount">0/400</small>
+        </div>
+
+        <!-- Instrumental Option -->
+        <div class="mt-3">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="simpleInstrumental">
+                <label class="form-check-label" for="simpleInstrumental">
+                    <i class="fas fa-volume-mute me-1"></i>
+                    Make it instrumental (no vocals)
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Mode -->
+    <div class="custom-section" id="customMode">
+        <h4><i class="fas fa-sliders-h me-2"></i>Advanced Music Generation</h4>
+
+        <!-- Row 1: Title and Main Genre -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="customTitle" class="form-label fw-bold">
+                    Song Title
+                    <small class="text-muted">(optional)</small>
+                </label>
+                <input type="text" class="form-control" id="customTitle"
+                       placeholder="Leave empty - Suno will generate title automatically" maxlength="80">
+                <small class="text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    If empty, Suno AI will create a title based on your style and lyrics
+                </small>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="genreSelect" class="form-label fw-bold">Main Genre</label>
+                <select class="form-select" id="genreSelect" onchange="updateSubgenres()">
+                    <option value="">Select Genre</option>
+                    <option value="pop">Pop</option>
+                    <option value="rock">Rock</option>
+                    <option value="electronic">Electronic/EDM</option>
+                    <option value="hiphop">Hip-Hop/Rap</option>
+                    <option value="jazz">Jazz</option>
+                    <option value="classical">Classical</option>
+                    <option value="country">Country</option>
+                    <option value="folk">Folk/Acoustic</option>
+                    <option value="blues">Blues</option>
+                    <option value="reggae">Reggae</option>
+                    <option value="latin">Latin</option>
+                    <option value="world">World Music</option>
+                    <option value="ambient">Ambient/Chillout</option>
+                    <option value="metal">Metal</option>
+                    <option value="punk">Punk</option>
+                    <option value="funk">Funk</option>
+                    <option value="soul">Soul/R&B</option>
+                    <option value="alternative">Alternative</option>
+                    <option value="indie">Indie</option>
+                    <option value="experimental">Experimental</option>
+                    <option value="synthwave">Synthwave/Retrowave</option>
+                    <option value="lofi">Lo-Fi</option>
+                    <option value="trap">Trap</option>
+                    <option value="dubstep">Dubstep</option>
+                    <option value="house">House</option>
+                    <option value="techno">Techno</option>
+                    <option value="trance">Trance</option>
+                    <option value="garage">Garage</option>
+                    <option value="dnb">Drum & Bass</option>
+                    <option value="breakbeat">Breakbeat</option>
+                    <option value="hardcore">Hardcore</option>
+                    <option value="industrial">Industrial</option>
+                    <option value="darkwave">Darkwave</option>
+                    <option value="newwave">New Wave</option>
+                    <option value="postrock">Post-Rock</option>
+                    <option value="shoegaze">Shoegaze</option>
+                    <option value="emo">Emo</option>
+                    <option value="screamo">Screamo</option>
+                    <option value="grunge">Grunge</option>
+                    <option value="ska">Ska</option>
+                    <option value="swing">Swing</option>
+                    <option value="bebop">Bebop</option>
+                    <option value="gospel">Gospel</option>
+                    <option value="motown">Motown</option>
+                    <option value="disco">Disco</option>
+                    <option value="afrobeat">Afrobeat</option>
+                    <option value="dancehall">Dancehall</option>
+                    <option value="soca">Soca</option>
+                    <option value="calypso">Calypso</option>
+                    <option value="bossa">Bossa Nova</option>
+                    <option value="flamenco">Flamenco</option>
+                    <option value="fado">Fado</option>
+                    <option value="klezmer">Klezmer</option>
+                    <option value="celtic">Celtic</option>
+                    <option value="bluegrass">Bluegrass</option>
+                    <option value="americana">Americana</option>
+                    <option value="singer-songwriter">Singer-Songwriter</option>
+                    <option value="chanson">Chanson</option>
+                    <option value="cabaret">Cabaret</option>
+                    <option value="opera">Opera</option>
+                    <option value="orchestral">Orchestral</option>
+                    <option value="soundtrack">Soundtrack/Film Score</option>
+                    <option value="video-game">Video Game Music</option>
+                    <option value="meditation">Meditation</option>
+                    <option value="new-age">New Age</option>
+                    <option value="drone">Drone</option>
+                    <option value="minimalist">Minimalist</option>
+                    <option value="avant-garde">Avant-Garde</option>
+                    <option value="noise">Noise</option>
+                    <option value="krautrock">Krautrock</option>
+                    <option value="prog">Progressive</option>
+                    <option value="mathrock">Math Rock</option>
+                    <option value="djent">Djent</option>
+                    <option value="metalcore">Metalcore</option>
+                    <option value="deathcore">Deathcore</option>
+                    <option value="blackgaze">Blackgaze</option>
+                    <option value="vaporwave">Vaporwave</option>
+                    <option value="chillhop">Chillhop</option>
+                    <option value="future-funk">Future Funk</option>
+                    <option value="phonk">Phonk</option>
+                    <option value="uk-drill">UK Drill</option>
+                    <option value="grime">Grime</option>
+                    <option value="garage-uk">UK Garage</option>
+                    <option value="jungle">Jungle</option>
+                    <option value="ragga">Ragga</option>
+                    <option value="dub-techno">Dub Techno</option>
+                    <option value="minimal-techno">Minimal Techno</option>
+                    <option value="acid-house">Acid House</option>
+                    <option value="deep-house">Deep House</option>
+                    <option value="tech-house">Tech House</option>
+                    <option value="progressive-house">Progressive House</option>
+                    <option value="tribal-house">Tribal House</option>
+                    <option value="euro-trance">Euro Trance</option>
+                    <option value="psytrance">Psytrance</option>
+                    <option value="uplifting-trance">Uplifting Trance</option>
+                    <option value="balearic">Balearic</option>
+                    <option value="italo-disco">Italo Disco</option>
+                    <option value="eurodance">Eurodance</option>
+                    <option value="happy-hardcore">Happy Hardcore</option>
+                    <option value="gabber">Gabber</option>
+                    <option value="speedcore">Speedcore</option>
+                    <option value="breakcore">Breakcore</option>
+                    <option value="idm">IDM (Intelligent Dance Music)</option>
+                    <option value="glitch">Glitch</option>
+                    <option value="microhouse">Microhouse</option>
+                    <option value="leftfield">Leftfield</option>
+                    <option value="downtempo">Downtempo</option>
+                    <option value="trip-hop">Trip Hop</option>
+                    <option value="nu-jazz">Nu-Jazz</option>
+                    <option value="acid-jazz">Acid Jazz</option>
+                    <option value="smooth-jazz">Smooth Jazz</option>
+                    <option value="latin-jazz">Latin Jazz</option>
+                    <option value="fusion-jazz">Jazz Fusion</option>
+                    <option value="free-jazz">Free Jazz</option>
+                    <option value="cool-jazz">Cool Jazz</option>
+                    <option value="hard-bop">Hard Bop</option>
+                    <option value="post-bop">Post-Bop</option>
+                    <option value="contemporary-jazz">Contemporary Jazz</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Row 2: Subgenre and Vocal Settings -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="subgenreSelect" class="form-label fw-bold">Subgenre/Style</label>
+                <select class="form-select" id="subgenreSelect">
+                    <option value="">Select Subgenre</option>
+                    <!-- Will be populated by JavaScript -->
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="vocalType" class="form-label fw-bold">Vocals</label>
+                <select class="form-select" id="vocalType" onchange="updateVocalOptions()">
+                    <option value="instrumental">Instrumental (No Vocals)</option>
+                    <option value="male">Male Vocals</option>
+                    <option value="female">Female Vocals</option>
+                    <option value="mixed">Mixed/Duet</option>
+                    <option value="choir">Choir/Group Vocals</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Row 3: Vocal Style and Additional Options -->
+        <div class="row" id="vocalStyleRow" style="display:none;">
+            <div class="col-md-6 mb-3">
+                <label for="vocalStyle" class="form-label fw-bold">Vocal Style</label>
+                <select class="form-select" id="vocalStyle">
+                    <option value="">Select Style</option>
+                    <option value="soft">Soft & Gentle</option>
+                    <option value="powerful">Powerful & Strong</option>
+                    <option value="raspy">Raspy & Raw</option>
+                    <option value="smooth">Smooth & Silky</option>
+                    <option value="operatic">Operatic</option>
+                    <option value="whispery">Whispery</option>
+                    <option value="soulful">Soulful</option>
+                    <option value="aggressive">Aggressive</option>
+                    <option value="melodic">Melodic</option>
+                    <option value="rhythmic">Rhythmic/Rap Style</option>
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="vocalAge" class="form-label fw-bold">Voice Age/Character</label>
+                <select class="form-select" id="vocalAge">
+                    <option value="">Select Character</option>
+                    <option value="young">Young & Fresh</option>
+                    <option value="mature">Mature & Experienced</option>
+                    <option value="child">Child Voice</option>
+                    <option value="elderly">Elderly/Wise</option>
+                    <option value="teen">Teenage</option>
+                    <option value="adult">Adult</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Additional Music Style Description -->
+        <div class="mb-3">
+            <label for="additionalStyle" class="form-label fw-bold">
+                Additional Music Style Description
+                <small class="text-muted">(optional)</small>
+            </label>
+            <input type="text" class="form-control" id="additionalStyle"
+                   placeholder="e.g., deep, emotional, upbeat, melancholic, energetic, dreamy..."
+                   maxlength="200">
+            <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                Add descriptive words like mood, energy level, instruments, tempo
+            </small>
+        </div>
+
+        <!-- Lyrics/Content Description -->
+        <div class="mb-3">
+            <label for="customPrompt" class="form-label fw-bold">Lyrics/Content Description</label>
+            <textarea class="form-control prompt-textarea" id="customPrompt" rows="4"
+                      placeholder="Describe the lyrics, story, theme, or specific musical elements you want..."
+                      maxlength="3000"></textarea>
+            <div class="d-flex justify-content-between mt-2">
+                <small class="text-muted">Advanced mode - up to 3000 characters</small>
+                <small class="text-muted" id="customCharCount">0/3000</small>
+            </div>
+        </div>
+
+        <!-- Generated Style Preview -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Generated Music Style Preview:</label>
+            <div class="alert alert-light" id="stylePreview">
+                <i class="fas fa-music me-2"></i>
+                <span id="previewText">Select options above to see your music style...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generate Section -->
+    <div class="generate-section">
+        <button type="button" class="generate-btn" id="generateBtn" onclick="startGeneration()">
+            <i class="fas fa-play me-2"></i>
+            Generate Music
+        </button>
+
+        <div class="generation-status" id="generationStatus">
+            <div class="spinner me-2"></div>
+            <span id="statusText">Starting generation...</span>
+        </div>
+    </div>
+
+        </div> <!-- End Left Column -->
+
+        <!-- Right Column: Players -->
+        <div class="col-lg-6 col-md-6">
+            <!-- Generated Tracks -->
+            <div class="tracks-container" id="tracksContainer">
+        <h4><i class="fas fa-headphones me-2"></i>Generated Tracks</h4>
+        <p class="text-muted">Suno generates 2 versions for you to choose from</p>
+
+        <div id="tracksList">
+            <!-- Tracks will be inserted here -->
+        </div>
+    </div>
+
+    <!-- Video Creation Pipeline -->
+    <div class="video-creation-pipeline" id="videoCreationPipeline" style="display:none;">
+        <div class="card mt-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-video me-2"></i>Create YouTube Video</h5>
+            </div>
+            <div class="card-body">
+                <!-- Selected Track Info -->
+                <div class="alert alert-info" id="selectedTrackInfo">
+                    <i class="fas fa-music me-2"></i>
+                    <strong>Selected Track:</strong> <span id="selectedTrackTitle">Track Title</span>
+                </div>
+
+                <!-- Step 1: Generate Album Art -->
+                <div class="step-panel mb-4" id="imageStep">
+                    <h6><i class="fas fa-image me-2"></i>Step 1: Generate Album Art</h6>
+                    <button class="btn btn-primary" id="generateImageBtn" onclick="generateAlbumArt()">
+                        <i class="fas fa-palette me-2"></i>Generate Album Art
+                    </button>
+                    <div id="imagePreview" style="display:none;" class="mt-3">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <img id="generatedImage" class="img-fluid rounded" style="max-width: 100%;">
+                            </div>
+                            <div class="col-md-8">
+                                <h6>Generated Album Art</h6>
+                                <p class="text-muted" id="imagePrompt">Prompt used: ...</p>
+                                <div class="mt-2">
+                                    <button class="btn btn-success me-2" onclick="approveImage()">
+                                        <i class="fas fa-check me-1"></i>Use This Image
+                                    </button>
+                                    <button class="btn btn-warning" onclick="regenerateImage()">
+                                        <i class="fas fa-redo me-1"></i>Regenerate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Create Video -->
+                <div class="step-panel mb-4" id="videoStep" style="display:none;">
+                    <h6><i class="fas fa-play me-2"></i>Step 2: Create Video</h6>
+                    <button class="btn btn-success" id="createVideoBtn" onclick="createVideo()">
+                        <i class="fas fa-film me-2"></i>Create Video
+                    </button>
+                    <div id="videoPreview" style="display:none;" class="mt-3">
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Video Created Successfully!</strong>
+                            <p class="mb-0 mt-2">Your video is ready for upload to YouTube.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Upload to YouTube -->
+                <div class="step-panel mb-4" id="uploadStep" style="display:none;">
+                    <h6><i class="fab fa-youtube me-2"></i>Step 3: Upload to YouTube</h6>
+                    <div class="mb-3">
+                        <label class="form-label">Select YouTube Channel:</label>
+                        <select class="form-select" id="youtubeChannelSelect">
+                            <option value="">Loading channels...</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-danger" id="uploadToYouTubeBtn" onclick="uploadToYouTube()">
+                        <i class="fab fa-youtube me-2"></i>Generate Meta & Upload
+                    </button>
+                </div>
+
+                <!-- Progress Tracking -->
+                <div class="progress-tracking" id="progressTracking" style="display:none;">
+                    <h6><i class="fas fa-tasks me-2"></i>Progress</h6>
+                    <div class="progress mb-2">
+                        <div class="progress-bar" id="videoProgressBar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <small class="text-muted" id="progressStatus">Ready to start...</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Specialized Mode -->
+    <div class="specialized-section" id="specializedMode" style="display: none;">
+        <h4><i class="fas fa-brain me-2"></i>Specialized Music Categories</h4>
+        <p class="text-muted mb-4">Choose pre-configured music optimized for specific activities and moods.</p>
+
+        <!-- Category Selection Grid -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="category-card" data-category="study" onclick="selectSpecializedCategory('study')">
+                    <i class="fas fa-book-open fa-2x mb-3"></i>
+                    <h6>Study & Focus</h6>
+                    <p class="mb-0">Ambient, lo-fi, instrumental tracks for concentration</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="category-card" data-category="sleep" onclick="selectSpecializedCategory('sleep')">
+                    <i class="fas fa-moon fa-2x mb-3"></i>
+                    <h6>Sleep & Rest</h6>
+                    <p class="mb-0">Soothing, calming music for relaxation and sleep</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="category-card" data-category="work" onclick="selectSpecializedCategory('work')">
+                    <i class="fas fa-briefcase fa-2x mb-3"></i>
+                    <h6>Work & Productivity</h6>
+                    <p class="mb-0">Energizing background music for work sessions</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="category-card" data-category="meditation" onclick="selectSpecializedCategory('meditation')">
+                    <i class="fas fa-om fa-2x mb-3"></i>
+                    <h6>Meditation</h6>
+                    <p class="mb-0">Peaceful, zen-like music for mindfulness</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="category-card" data-category="exercise" onclick="selectSpecializedCategory('exercise')">
+                    <i class="fas fa-running fa-2x mb-3"></i>
+                    <h6>Exercise & Fitness</h6>
+                    <p class="mb-0">Motivating beats for workouts and training</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="category-card" data-category="creative" onclick="selectSpecializedCategory('creative')">
+                    <i class="fas fa-palette fa-2x mb-3"></i>
+                    <h6>Creative Work</h6>
+                    <p class="mb-0">Inspiring music for artistic and creative tasks</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selected Category Details -->
+        <div class="selected-category-details" id="categoryDetails" style="display: none;">
+            <div class="alert alert-info">
+                <h6 id="categoryTitle">Study & Focus Music</h6>
+                <p id="categoryDescription" class="mb-0">Creating ambient, lo-fi instrumental tracks perfect for concentration and studying.</p>
+            </div>
+
+            <!-- Configuration Options -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label class="form-label">Subcategory Style:</label>
+                    <select class="form-select" id="specializedSubcategory">
+                        <option value="ambient">Ambient & Atmospheric</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Number of Tracks:</label>
+                    <select class="form-select" id="specializedTrackCount">
+                        <option value="6">6 tracks (~12 minutes) - 3 API calls</option>
+                        <option value="10" selected>10 tracks (~20 minutes) - 5 API calls</option>
+                        <option value="14">14 tracks (~28 minutes) - 7 API calls</option>
+                        <option value="20">20 tracks (~40 minutes) - 10 API calls</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Final Output:</label>
+                    <select class="form-select" id="specializedOutput">
+                        <option value="merged" selected>Merged Long Audio + Video</option>
+                        <option value="separate">Separate Individual Tracks</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Advanced Options -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="specializedFadeTransitions" checked>
+                        <label class="form-check-label" for="specializedFadeTransitions">
+                            Smooth transitions between tracks
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="specializedCreateVideo" checked>
+                        <label class="form-check-label" for="specializedCreateVideo">
+                            Create long-form video
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Optional Custom Title -->
+            <div class="mb-4">
+                <label class="form-label">Custom Title (Optional):</label>
+                <input type="text" class="form-control" id="specializedTitle" placeholder="Leave empty for AI-generated title">
+                <small class="text-muted">If empty, AI will generate a suitable title for your chosen category.</small>
+            </div>
+
+            <!-- Generate Preview -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">Preview:</label>
+                <div class="alert alert-light" id="specializedPreview">
+                    <i class="fas fa-music me-2"></i>
+                    <span id="specializedPreviewText">Select a category above to see the music style...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Track Template -->
+<template id="trackTemplate">
+    <div class="track-card">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h5 class="mb-1 track-title">Song Title</h5>
+                <p class="text-muted mb-0 track-tags">Tags will appear here</p>
+            </div>
+            <div class="text-end">
+                <button class="btn btn-outline-primary btn-sm me-2 download-btn">
+                    <i class="fas fa-download me-1"></i>Download
+                </button>
+                <button class="btn btn-primary btn-sm play-btn">
+                    <i class="fas fa-play me-1"></i>Play
+                </button>
+            </div>
+        </div>
+
+        <div class="track-player">
+            <div class="waveform-placeholder">
+                <span>🎵 Audio waveform will appear here</span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 0%"></div>
+            </div>
+
+            <!-- Player Controls -->
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="time-display">
+                    <small class="text-muted">00:00 / 02:30</small>
+                </div>
+                <div class="player-controls">
+                    <button class="btn btn-sm btn-outline-secondary me-2">
+                        <i class="fas fa-step-backward"></i>
+                    </button>
+                    <button class="btn btn-sm btn-primary me-2 main-play-btn">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-step-forward"></i>
+                    </button>
+                </div>
+                <div class="volume-control">
+                    <i class="fas fa-volume-up me-2"></i>
+                    <input type="range" class="form-range" min="0" max="100" value="80" style="width: 80px;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Options -->
+        <div class="mt-3 pt-3 border-top">
+            <button class="btn btn-sm btn-outline-info me-2">
+                <i class="fas fa-cut me-1"></i>Separate Vocals
+            </button>
+            <button class="btn btn-sm btn-outline-success me-2">
+                <i class="fas fa-plus me-1"></i>Extend
+            </button>
+            <button class="btn btn-sm btn-outline-warning">
+                <i class="fas fa-video me-1"></i>Create Video
+            </button>
+        </div>
+    </div>
+</template>
+
+        </div> <!-- End Right Column -->
+    </div> <!-- End Main Row -->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentMode = 'simple';
+let generationTaskId = null;
+let generationInterval = null;
+
+// Mode Selection
+function selectMode(mode) {
+    currentMode = mode;
+
+    // Update UI
+    document.querySelectorAll('.mode-card').forEach(card => {
+        card.classList.remove('active');
+    });
+    document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+
+    // Show/hide sections
+    // Hide all sections first
+    document.getElementById('simpleMode').style.display = 'none';
+    document.getElementById('customMode').classList.remove('active');
+    document.getElementById('specializedMode').style.display = 'none';
+
+    // Show selected section
+    if (mode === 'simple') {
+        document.getElementById('simpleMode').style.display = 'block';
+    } else if (mode === 'custom') {
+        document.getElementById('customMode').classList.add('active');
+    } else if (mode === 'specialized') {
+        document.getElementById('specializedMode').style.display = 'block';
+    }
+}
+
+// Specialized Category Management
+let selectedSpecializedCategory = null;
+
+const specializedCategories = {
+    study: {
+        title: "Study & Focus Music",
+        description: "Creating ambient, lo-fi instrumental tracks perfect for concentration and studying.",
+        subcategories: [
+            { value: "lofi", text: "Lo-fi Hip Hop" },
+            { value: "ambient", text: "Ambient & Atmospheric" },
+            { value: "classical", text: "Minimal Classical" },
+            { value: "nature", text: "Nature Sounds + Music" }
+        ],
+        style: "lo-fi, ambient, instrumental, study music, concentration, peaceful, soft beats, minimal"
+    },
+    sleep: {
+        title: "Sleep & Rest Music",
+        description: "Creating soothing, calming music perfect for relaxation and peaceful sleep.",
+        subcategories: [
+            { value: "ambient", text: "Ambient Textures" },
+            { value: "nature", text: "Nature Soundscapes" },
+            { value: "meditative", text: "Meditative Drones" },
+            { value: "lullaby", text: "Modern Lullabies" }
+        ],
+        style: "ambient, peaceful, calming, sleep music, soft, meditative, slow tempo, relaxing"
+    },
+    work: {
+        title: "Work & Productivity Music",
+        description: "Creating energizing background music that enhances focus and productivity.",
+        subcategories: [
+            { value: "upbeat", text: "Upbeat Instrumental" },
+            { value: "electronic", text: "Electronic Beats" },
+            { value: "jazzy", text: "Jazz & Smooth" },
+            { value: "cinematic", text: "Cinematic Motivation" }
+        ],
+        style: "upbeat, energetic, motivational, productivity, background music, electronic, rhythmic"
+    },
+    meditation: {
+        title: "Meditation Music",
+        description: "Creating peaceful, zen-like music designed for mindfulness and deep meditation.",
+        subcategories: [
+            { value: "tibetan", text: "Tibetan Singing Bowls" },
+            { value: "zen", text: "Zen Garden" },
+            { value: "chakra", text: "Chakra Balancing" },
+            { value: "mindfulness", text: "Mindfulness Ambient" }
+        ],
+        style: "meditative, zen, peaceful, spiritual, mindfulness, ambient, healing, tranquil"
+    },
+    exercise: {
+        title: "Exercise & Fitness Music",
+        description: "Creating high-energy, motivating beats perfect for workouts and physical training.",
+        subcategories: [
+            { value: "cardio", text: "Cardio High Energy" },
+            { value: "strength", text: "Strength Training" },
+            { value: "yoga", text: "Yoga Flow" },
+            { value: "running", text: "Running Rhythm" }
+        ],
+        style: "high energy, motivational, workout music, upbeat, strong beats, energetic, fitness"
+    },
+    creative: {
+        title: "Creative Work Music",
+        description: "Creating inspiring, flow-state music perfect for artistic and creative tasks.",
+        subcategories: [
+            { value: "inspiring", text: "Inspiring Ambient" },
+            { value: "jazzy", text: "Creative Jazz" },
+            { value: "electronic", text: "Experimental Electronic" },
+            { value: "classical", text: "Neo-Classical" }
+        ],
+        style: "creative, inspiring, artistic, flow state, ambient, experimental, innovative, imaginative"
+    }
+};
+
+function selectSpecializedCategory(category) {
+    selectedSpecializedCategory = category;
+
+    // Update visual selection
+    document.querySelectorAll('.category-card').forEach(card => {
+        card.classList.remove('active');
+    });
+    document.querySelector(`[data-category="${category}"]`).classList.add('active');
+
+    // Show category details
+    const details = document.getElementById('categoryDetails');
+    const categoryData = specializedCategories[category];
+
+    if (categoryData) {
+        document.getElementById('categoryTitle').textContent = categoryData.title;
+        document.getElementById('categoryDescription').textContent = categoryData.description;
+
+        // Update subcategory options
+        const subcategorySelect = document.getElementById('specializedSubcategory');
+        subcategorySelect.innerHTML = '';
+        categoryData.subcategories.forEach(sub => {
+            const option = document.createElement('option');
+            option.value = sub.value;
+            option.textContent = sub.text;
+            subcategorySelect.appendChild(option);
+        });
+
+        details.style.display = 'block';
+
+        // Update preview text
+        updateSpecializedPreview();
+    }
+}
+
+function updateSpecializedPreview() {
+    if (!selectedSpecializedCategory) return;
+
+    const categoryData = specializedCategories[selectedSpecializedCategory];
+    const subcategorySelect = document.getElementById('specializedSubcategory');
+    const subcategoryText = subcategorySelect.selectedOptions[0]?.textContent || '';
+    const trackCount = document.getElementById('specializedTrackCount').value;
+    const outputType = document.getElementById('specializedOutput').selectedOptions[0]?.textContent || '';
+
+    const estimatedDuration = Math.round(trackCount * 2); // ~2 minutes per track
+    const previewText = `${subcategoryText} • ${trackCount} tracks (~${estimatedDuration} minutes) • ${outputType}`;
+    document.getElementById('specializedPreviewText').textContent = previewText;
+}
+
+// Dynamic character counting based on selected model
+function updateCharacterLimits() {
+    try {
+        const modelSelect = document.getElementById('sunoModelSelect');
+        if (!modelSelect) {
+            console.log('sunoModelSelect element not found');
+            return;
+        }
+
+        const selectedModel = modelSelect.value;
+        const modelInfo = sunoModels[selectedModel];
+
+        if (!modelInfo) {
+            console.log('Model info not found for:', selectedModel);
+            return;
+        }
+
+        // Update simple mode limit display
+        const simplePrompt = document.getElementById('simplePrompt');
+        const simpleCharCount = document.getElementById('simpleCharCount');
+
+        if (simplePrompt && simpleCharCount) {
+            const simpleCount = simplePrompt.value.length;
+            simpleCharCount.textContent = `${simpleCount}/${modelInfo.simplePromptLimit}`;
+            simplePrompt.maxLength = modelInfo.simplePromptLimit;
+        }
+
+        // Update custom mode limit display
+        const customPrompt = document.getElementById('customPrompt');
+        const customCharCount = document.getElementById('customCharCount');
+
+        if (customPrompt && customCharCount) {
+            const customCount = customPrompt.value.length;
+            customCharCount.textContent = `${customCount}/${modelInfo.maxPromptLength}`;
+            customPrompt.maxLength = modelInfo.maxPromptLength;
+        }
+
+        // Update label text with error handling
+        try {
+            const simpleLabelElement = document.querySelector('label[for="simplePrompt"] + p + .d-flex small:first-child');
+            if (simpleLabelElement) {
+                simpleLabelElement.innerHTML = `<i class="fas fa-info-circle me-1"></i>Simple mode - max ${modelInfo.simplePromptLimit} characters`;
+            }
+        } catch (e) {
+            console.log('Could not update simple mode label:', e);
+        }
+
+        try {
+            const customLabelElement = document.querySelector('label[for="customPrompt"] + textarea + .d-flex small:first-child');
+            if (customLabelElement) {
+                customLabelElement.textContent = `Advanced mode - up to ${modelInfo.maxPromptLength} characters`;
+            }
+        } catch (e) {
+            console.log('Could not update custom mode label:', e);
+        }
+
+    } catch (error) {
+        console.error('Error in updateCharacterLimits:', error);
+    }
+}
+
+// Character counting with dynamic limits
+document.addEventListener('DOMContentLoaded', function() {
+    const simplePrompt = document.getElementById('simplePrompt');
+    if (simplePrompt) {
+        simplePrompt.addEventListener('input', function() {
+            updateCharacterLimits();
+        });
+    }
+
+    const customPrompt = document.getElementById('customPrompt');
+    if (customPrompt) {
+        customPrompt.addEventListener('input', function() {
+            updateCharacterLimits();
+        });
+    }
+});
+
+// Specialized category preview update
+document.addEventListener('change', function(e) {
+    if (e.target.id === 'specializedSubcategory' ||
+        e.target.id === 'specializedTrackCount' ||
+        e.target.id === 'specializedOutput') {
+        updateSpecializedPreview();
+    }
+});
+
+// Generation
+function startGeneration() {
+    const btn = document.getElementById('generateBtn');
+    const status = document.getElementById('generationStatus');
+
+    // Validate input
+    if (currentMode === 'simple') {
+        const prompt = document.getElementById('simplePrompt').value.trim();
+        if (!prompt) {
+            alert('Please describe your song first!');
+            return;
+        }
+    } else if (currentMode === 'custom') {
+        const genre = document.getElementById('genreSelect').value;
+        if (!genre) {
+            alert('Please select a genre for advanced mode!');
+            return;
+        }
+    } else if (currentMode === 'specialized') {
+        if (!selectedSpecializedCategory) {
+            alert('Please select a specialized category first!');
+            return;
+        }
+    }
+
+    // Start generation
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner me-2"></div>Generating...';
+    status.style.display = 'block';
+
+    // Prepare data
+    const selectedModel = document.getElementById('sunoModelSelect').value || 'V4_5PLUS';
+    const generationData = {
+        mode: currentMode,
+        suno_model: selectedModel // From model selector
+    };
+
+    console.log(`🎯 Sending generation request with model: ${selectedModel}`);
+
+    if (currentMode === 'simple') {
+        generationData.prompt = document.getElementById('simplePrompt').value;
+        generationData.instrumental = document.getElementById('simpleInstrumental').checked;
+        generationData.custom_mode = false;
+    } else if (currentMode === 'custom') {
+        // Build automatic style from dropdown selections
+        const genre = document.getElementById('genreSelect').selectedOptions[0]?.textContent || '';
+        const subgenre = document.getElementById('subgenreSelect').selectedOptions[0]?.textContent || '';
+        const vocalType = document.getElementById('vocalType').value;
+        const vocalStyle = document.getElementById('vocalStyle').selectedOptions[0]?.textContent || '';
+        const vocalAge = document.getElementById('vocalAge').selectedOptions[0]?.textContent || '';
+        const additionalStyle = document.getElementById('additionalStyle').value;
+
+        // Build comprehensive style description
+        let styleComponents = [];
+
+        if (genre && genre !== 'Select Genre') {
+            styleComponents.push(genre);
+        }
+
+        if (subgenre && subgenre !== 'Select Subgenre') {
+            styleComponents.push(subgenre);
+        }
+
+        // Handle vocal settings
+        if (vocalType === 'instrumental') {
+            styleComponents.push('instrumental');
+        } else if (vocalType && vocalType !== '') {
+            let vocalDesc = vocalType.replace('_', ' ');
+            if (vocalType === 'male') vocalDesc = 'male vocals';
+            if (vocalType === 'female') vocalDesc = 'female vocals';
+            if (vocalType === 'mixed') vocalDesc = 'mixed vocals, duet';
+            if (vocalType === 'choir') vocalDesc = 'choir, group vocals';
+
+            if (vocalStyle && vocalStyle !== 'Select Style') {
+                vocalDesc += `, ${vocalStyle.toLowerCase()}`;
+            }
+            if (vocalAge && vocalAge !== 'Select Character') {
+                vocalDesc += `, ${vocalAge.toLowerCase()}`;
+            }
+            styleComponents.push(vocalDesc);
+        }
+
+        if (additionalStyle.trim()) {
+            styleComponents.push(additionalStyle.trim());
+        }
+
+        const autoGeneratedStyle = styleComponents.join(', ');
+
+        const customTitle = document.getElementById('customTitle').value.trim();
+        generationData.title = customTitle || null; // null if empty, Suno will auto-generate
+        generationData.style = autoGeneratedStyle; // Use automatically generated style
+        generationData.prompt = document.getElementById('customPrompt').value;
+        generationData.instrumental = vocalType === 'instrumental';
+        generationData.custom_mode = true;
+
+        // Store selections for debugging
+        generationData.genre = genre;
+        generationData.subgenre = subgenre;
+        generationData.vocal_type = vocalType;
+        generationData.vocal_style = vocalStyle;
+        generationData.additional_style = additionalStyle;
+    } else if (currentMode === 'specialized') {
+        // Specialized category generation with batch support
+        const categoryData = specializedCategories[selectedSpecializedCategory];
+        const subcategory = document.getElementById('specializedSubcategory').value;
+        const customTitle = document.getElementById('specializedTitle').value.trim();
+        const trackCount = parseInt(document.getElementById('specializedTrackCount').value);
+        const outputType = document.getElementById('specializedOutput').value;
+        const fadeTransitions = document.getElementById('specializedFadeTransitions').checked;
+        const createVideo = document.getElementById('specializedCreateVideo').checked;
+
+        // Build specialized prompt based on category and subcategory
+        const subcategoryText = categoryData.subcategories.find(sub => sub.value === subcategory)?.text || subcategory;
+        const categoryPrompt = `Create ${subcategoryText.toLowerCase()} music for ${selectedSpecializedCategory}`;
+
+        generationData.prompt = categoryPrompt;
+        generationData.style = categoryData.style;
+        generationData.title = customTitle || null; // null if empty, Suno will auto-generate
+        generationData.instrumental = true; // Most specialized categories are instrumental
+        generationData.custom_mode = true;
+
+        // Specialized batch settings
+        generationData.batch_mode = true;
+        generationData.track_count = trackCount;
+        generationData.output_type = outputType;
+        generationData.fade_transitions = fadeTransitions;
+        generationData.create_video = createVideo;
+
+        // Store specialized selections for debugging
+        generationData.specialized_category = selectedSpecializedCategory;
+        generationData.specialized_subcategory = subcategory;
+    }
+
+    // Send request
+    fetch('/api/music/generate', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(generationData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            generationTaskId = data.task_id;
+
+            // For batch mode, immediately show placeholder tracks
+            if (generationData.batch_mode && generationData.track_count > 1) {
+                showImmediatePlaceholderTracks(generationData.track_count, generationData.specialized_category);
+            }
+
+            pollGenerationStatus();
+        } else {
+            showError(data.message || 'Generation failed');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showError('Network error occurred');
+    });
+}
+
+function showImmediatePlaceholderTracks(trackCount, category) {
+    const container = document.getElementById('tracksContainer');
+    container.style.display = 'block';
+
+    // Update header
+    const headerText = document.querySelector('#tracksContainer h4');
+    if (headerText) {
+        headerText.innerHTML = `<i class="fas fa-list me-2"></i>Specialized Music Collection - Generating ${trackCount} tracks for ${category}`;
+    }
+
+    // Create placeholder tracks immediately (2 per row)
+    const placeholderHtml = `
+        <div class="batch-results">
+            <div class="alert alert-info mb-4">
+                <h6><i class="fas fa-clock me-2"></i>Batch Generation in Progress</h6>
+                <p class="mb-2">Generating <strong>${trackCount} tracks</strong> for <strong>${category}</strong> simultaneously...</p>
+                <div class="progress mb-2">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 25%" id="batchProgressBar"></div>
+                </div>
+                <small class="text-muted">All API calls are being made in parallel. Tracks will appear as they complete.</small>
+            </div>
+
+            <div class="row tracks-grid" id="placeholderTracksGrid">
+                ${Array.from({length: trackCount}, (_, index) => `
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 batch-track-card placeholder-track" id="placeholder-${index + 1}">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-music text-muted me-2"></i>
+                                    Track ${index + 1} <span class="badge bg-warning">Generating...</span>
+                                </h6>
+                                <p class="card-text text-muted small">
+                                    Waiting for generation to complete...
+                                </p>
+
+                                <div class="audio-player-placeholder mb-3">
+                                    <div class="placeholder-waveform" style="height: 40px; background: linear-gradient(90deg, #e9ecef 25%, transparent 25%, transparent 50%, #e9ecef 50%, #e9ecef 75%, transparent 75%, transparent); background-size: 20px 100%; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                        <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                            <span class="visually-hidden">Generating...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>
+                                        Processing...
+                                    </small>
+                                    <button class="btn btn-sm btn-outline-secondary" disabled>
+                                        <i class="fas fa-spinner fa-spin me-1"></i>Wait
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `;
+
+    container.innerHTML = placeholderHtml;
+
+    // Scroll to results
+    container.scrollIntoView({ behavior: 'smooth' });
+}
+
+function updatePlaceholderTracks(partialTracks) {
+    partialTracks.forEach((track, index) => {
+        const placeholderCard = document.getElementById(`placeholder-${index + 1}`);
+        if (placeholderCard && track.audio_url) {
+            // Replace placeholder with actual track
+            placeholderCard.innerHTML = `
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-music text-primary me-2"></i>
+                        ${track.title || `Track ${index + 1}`}
+                        <span class="badge bg-success">Ready!</span>
+                    </h6>
+                    <p class="card-text text-muted small">
+                        Part ${track.track_number || index + 1} • Duration: ${Math.floor((track.duration || 120) / 60)}:${Math.floor((track.duration || 120) % 60).toString().padStart(2, '0')}
+                    </p>
+
+                    <div class="audio-player mb-3">
+                        <audio src="${track.audio_url}" controls preload="metadata" style="width: 100%;">
+                            Your browser does not support the audio element.
+                        </audio>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-download me-1"></i>
+                            <a href="${track.audio_url}" target="_blank" class="text-decoration-none">Download</a>
+                        </small>
+                        <button class="btn btn-sm btn-outline-primary" onclick="createVideoFromTrack('${track.audio_url}', '${track.title}')">
+                            <i class="fas fa-video me-1"></i>Create Video
+                        </button>
+                    </div>
+                </div>
+            `;
+            placeholderCard.classList.remove('placeholder-track');
+            placeholderCard.classList.add('track-ready');
+        }
+    });
+}
+
+function pollGenerationStatus() {
+    if (!generationTaskId) return;
+
+    const statusText = document.getElementById('statusText');
+    let lastTrackCount = 0;
+
+    // Show immediate placeholder tracks for progressive loading
+    showImmediateTrackPlaceholders();
+
+    generationInterval = setInterval(() => {
+        fetch(`/api/music/status/${generationTaskId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (statusText) {
+                statusText.textContent = data.current_step || 'Generating...';
+            }
+
+            // Progressive loading: Show tracks as they become available
+            if (data.partial_tracks && data.partial_tracks.length > lastTrackCount) {
+                updatePlaceholderTracks(data.partial_tracks);
+                lastTrackCount = data.partial_tracks.length;
+            }
+
+            // Update batch progress if available
+            if (data.progress && document.getElementById('batchProgressBar')) {
+                const progressBar = document.getElementById('batchProgressBar');
+                progressBar.style.width = `${data.progress}%`;
+            }
+
+            if (data.status === 'completed') {
+                clearInterval(generationInterval);
+                showResults(data.result);
+            } else if (data.status === 'failed') {
+                clearInterval(generationInterval);
+                showError(data.error || 'Generation failed');
+            }
+        })
+        .catch(error => {
+            console.error('Status check error:', error);
+        });
+    }, 1000); // Check every 1 second for real-time updates
+}
+
+function showResults(result) {
+    const btn = document.getElementById('generateBtn');
+    const status = document.getElementById('generationStatus');
+    const container = document.getElementById('tracksContainer');
+
+    // Reset button
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-play me-2"></i>Generate Music';
+    status.style.display = 'none';
+
+    // Check if this is batch mode result
+    if (result.batch_mode) {
+        displayBatchResults(result);
+    } else {
+        // Regular single/multiple track result
+        const tracksToDisplay = result.tracks || [result]; // Use tracks array if available, fallback to single result
+        displayTracks(tracksToDisplay);
+    }
+
+    container.style.display = 'block';
+
+    // Update header to show track count
+    const headerText = document.querySelector('#tracksContainer h4');
+    if (result.batch_mode) {
+        headerText.innerHTML = `<i class="fas fa-list me-2"></i>Specialized Music Collection (${result.track_count} tracks)`;
+    } else if (result.total_tracks && result.total_tracks > 1) {
+        headerText.innerHTML = `<i class="fas fa-headphones me-2"></i>Generated Tracks (${result.total_tracks} versions)`;
+    }
+
+    // Scroll to results
+    container.scrollIntoView({ behavior: 'smooth' });
+}
+
+function displayBatchResults(batchResult) {
+    const container = document.getElementById('tracksContainer');
+
+    // Create specialized batch display
+    const batchHtml = `
+        <div class="batch-results">
+            <div class="alert alert-success mb-4">
+                <h6><i class="fas fa-check-circle me-2"></i>Batch Generation Complete!</h6>
+                <p class="mb-2">Successfully generated <strong>${batchResult.track_count} tracks</strong> for <strong>${batchResult.category}</strong></p>
+                <div class="batch-stats">
+                    <span class="badge bg-info me-2">
+                        <i class="fas fa-music me-1"></i>${batchResult.track_count} tracks
+                    </span>
+                    <span class="badge bg-primary me-2">
+                        <i class="fas fa-clock me-1"></i>~${batchResult.track_count * 2} minutes total
+                    </span>
+                    ${batchResult.output_type === 'merged' ?
+                        '<span class="badge bg-success"><i class="fas fa-link me-1"></i>Auto-merge enabled</span>' :
+                        '<span class="badge bg-secondary"><i class="fas fa-list me-1"></i>Individual tracks</span>'
+                    }
+                </div>
+            </div>
+
+            ${batchResult.output_type === 'merged' ? `
+                <div class="alert alert-warning mb-4">
+                    <h6><i class="fas fa-tools me-2"></i>Audio Merging & Video Creation</h6>
+                    <p class="mb-2">Your tracks will be automatically merged into a single long-form audio file and video.</p>
+                    <button class="btn btn-primary btn-sm" onclick="startBatchMerging('${JSON.stringify(batchResult).replace(/'/g, "\\'")}')">
+                        <i class="fas fa-magic me-2"></i>Create Merged Audio + Video
+                    </button>
+                </div>
+            ` : ''}
+
+            <div class="row tracks-grid">
+                ${batchResult.tracks.map((track, index) => `
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 batch-track-card">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-music text-primary me-2"></i>
+                                    ${track.title || `Track ${index + 1}`}
+                                </h6>
+                                <p class="card-text text-muted small">
+                                    Part ${track.track_number} • Duration: ${Math.floor(track.duration / 60)}:${(track.duration % 60).toString().padStart(2, '0')}
+                                </p>
+
+                                <div class="audio-player mb-3">
+                                    <audio src="${track.url}" controls preload="metadata" style="width: 100%;">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-download me-1"></i>
+                                        <a href="${track.url}" target="_blank" class="text-decoration-none">Download</a>
+                                    </small>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="createVideoFromTrack('${track.url}', '${track.title}')">
+                                        <i class="fas fa-video me-1"></i>Create Video
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `;
+
+    container.innerHTML = batchHtml;
+}
+
+function displayTracks(tracks) {
+    const container = document.getElementById('tracksContainer');
+    let tracksList = document.getElementById('tracksList');
+
+    // If tracksList doesn't exist (might be replaced by progressive loading), recreate it
+    if (!tracksList) {
+        tracksList = container.querySelector('.tracks-list');
+        if (!tracksList) {
+            container.innerHTML = `
+                <h4><i class="fas fa-headphones me-2"></i>Generated Tracks</h4>
+                <p class="text-muted">Suno generates 2 versions for you to choose from</p>
+                <div id="tracksList">
+                    <!-- Tracks will be inserted here -->
+                </div>
+            `;
+            tracksList = document.getElementById('tracksList');
+        }
+    }
+
+    const template = document.getElementById('trackTemplate');
+
+    tracksList.innerHTML = '';
+
+    tracks.forEach((track, index) => {
+        const trackElement = template.content.cloneNode(true);
+
+        // Populate track data with proper field mapping
+        const title = track.title || `Generated Track ${track.clip_number || index + 1}`;
+        const model = track.model_used || track.model_name || 'V4_5';
+        const duration = track.duration || 'Unknown';
+        const tags = track.tags || '';
+
+        trackElement.querySelector('.track-title').textContent = title;
+
+        // Create detailed info text
+        let infoText = `Model: ${model}`;
+        if (duration !== 'Unknown') {
+            infoText += ` • Duration: ${duration}`;
+        }
+        if (tags) {
+            infoText += ` • Style: ${tags}`;
+        }
+        trackElement.querySelector('.track-tags').textContent = infoText;
+
+        // Add audio player if URL available
+        if (track.audio_url) {
+            const audioElement = document.createElement('audio');
+            audioElement.src = track.audio_url;
+            audioElement.controls = true;
+            audioElement.preload = 'metadata'; // For faster loading
+            audioElement.style.width = '100%';
+
+            // Add loading state
+            audioElement.addEventListener('loadstart', function() {
+                const waveform = this.parentElement;
+                waveform.style.background = '#f0f0f0';
+            });
+
+            audioElement.addEventListener('loadedmetadata', function() {
+                const waveform = this.parentElement;
+                waveform.style.background = '#f8f9ff';
+
+                // Update duration if not set
+                if (duration === 'Unknown' && this.duration) {
+                    const minutes = Math.floor(this.duration / 60);
+                    const seconds = Math.floor(this.duration % 60);
+                    const durationText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                    trackElement.querySelector('.track-tags').textContent =
+                        trackElement.querySelector('.track-tags').textContent.replace('Unknown', durationText);
+                }
+            });
+
+            const waveform = trackElement.querySelector('.waveform-placeholder');
+            waveform.innerHTML = '';
+            waveform.appendChild(audioElement);
+        } else {
+            // Show placeholder for tracks without audio URL
+            const waveform = trackElement.querySelector('.waveform-placeholder');
+            waveform.innerHTML = '<span class="text-muted"><i class="fas fa-clock me-2"></i>Audio processing...</span>';
+        }
+
+        // Add download functionality
+        const downloadBtn = trackElement.querySelector('.download-btn');
+        if (track.audio_url) {
+            downloadBtn.onclick = () => {
+                const a = document.createElement('a');
+                a.href = track.audio_url;
+                a.download = `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.mp3`;
+                a.click();
+            };
+        } else {
+            downloadBtn.disabled = true;
+            downloadBtn.innerHTML = '<i class="fas fa-clock me-1"></i>Processing...';
+        }
+
+        // Store track data for additional features
+        trackElement.firstElementChild.dataset.trackId = track.suno_clip_id;
+        trackElement.firstElementChild.dataset.trackData = JSON.stringify(track);
+
+        if (tracksList) {
+            tracksList.appendChild(trackElement);
+        }
+    });
+
+    // Add video creation buttons after tracks are rendered
+    setTimeout(addVideoCreationButtons, 500);
+}
+
+// Show immediate placeholder tracks for progressive loading
+function showImmediateTrackPlaceholders() {
+    const container = document.getElementById('tracksContainer');
+    container.style.display = 'block';
+
+    // Create placeholder tracks (usually 2 tracks are generated)
+    const placeholderTracks = [
+        {
+            clip_number: 1,
+            title: 'Track 1 (Generating...)',
+            audio_url: null,
+            streamAudioUrl: null,
+            image_url: null,
+            duration: null,
+            suno_clip_id: 'placeholder-1',
+            tags: 'AI Generated',
+            ready: false,
+            loading: true
+        },
+        {
+            clip_number: 2,
+            title: 'Track 2 (Generating...)',
+            audio_url: null,
+            streamAudioUrl: null,
+            image_url: null,
+            duration: null,
+            suno_clip_id: 'placeholder-2',
+            tags: 'AI Generated',
+            ready: false,
+            loading: true
+        }
+    ];
+
+    showProgressiveTracks(placeholderTracks);
+}
+
+function showProgressiveTracks(partialTracks) {
+    const container = document.getElementById('tracksContainer');
+    const status = document.getElementById('generationStatus');
+
+    // Show the container if it's not already visible
+    container.style.display = 'block';
+
+    // Get or create tracks list
+    let tracksList = container.querySelector('.tracks-list');
+    if (!tracksList) {
+        container.innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-music me-2"></i>
+                <strong>🎵 Tracks are loading progressively...</strong>
+                <p class="mb-0 mt-2">You can start listening as soon as tracks become available!</p>
+            </div>
+        `;
+        tracksList = document.createElement('div');
+        tracksList.className = 'tracks-list';
+        container.appendChild(tracksList);
+    }
+
+    // Clear previous tracks to refresh with new data
+    if (tracksList) {
+        tracksList.innerHTML = '';
+    }
+
+    partialTracks.forEach((track, index) => {
+        const trackElement = document.createElement('div');
+        trackElement.className = `col-md-6 mb-4 ${track.loading ? 'track-loading' : 'track-ready'}`;
+
+        const readyBadge = track.ready ?
+            '<span class="badge bg-success ms-2"><i class="fas fa-play"></i> Ready to play</span>' :
+            '<span class="badge bg-warning ms-2"><i class="fas fa-clock"></i> Processing...</span>';
+
+        const duration = track.duration ?
+            `${Math.floor(track.duration / 60)}:${Math.floor(track.duration % 60).toString().padStart(2, '0')}` :
+            'Loading...';
+
+        trackElement.innerHTML = `
+            <div class="card h-100 track-card" data-track-id="${track.suno_clip_id}">
+                <div class="card-body">
+                    <h5 class="card-title d-flex align-items-center">
+                        <i class="fas fa-music text-primary me-2"></i>
+                        ${track.title}
+                        ${readyBadge}
+                    </h5>
+                    <p class="track-tags text-muted mb-3">
+                        Duration: ${duration} • ${track.tags || 'AI Generated'}
+                    </p>
+
+                    <div class="waveform-placeholder mb-3" style="min-height: 60px; background: ${(track.streamAudioUrl || track.audio_url) ? '#f8f9ff' : '#f5f5f5'}; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        ${(track.streamAudioUrl || track.audio_url) ?
+                            `<audio src="${track.streamAudioUrl || track.audio_url}" controls preload="metadata" style="width: 100%;" onloadedmetadata="updateTrackDuration(this, '${track.suno_clip_id}')"></audio>` :
+                            '<div class="text-muted"><i class="fas fa-spinner fa-spin me-2"></i>Generating audio...</div>'
+                        }
+                    </div>
+
+                    ${track.image_url ?
+                        `<img src="${track.image_url}" alt="Album Art" class="img-fluid rounded mb-2" style="max-height: 200px; width: 100%; object-fit: cover;">` :
+                        ''
+                    }
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-robot me-1"></i>
+                            Generated with ${track.model_name || 'Suno AI'}
+                        </small>
+                        ${track.ready && track.audio_url ?
+                            `<a href="${track.audio_url}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-download me-1"></i>Download
+                            </a>` :
+                            (track.streamAudioUrl ?
+                                `<a href="${track.streamAudioUrl}" target="_blank" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-play me-1"></i>Listen
+                                </a>` :
+                                '<button class="btn btn-sm btn-outline-secondary" disabled>Processing...</button>'
+                            )
+                        }
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Store track data in dataset for video button functionality
+        trackElement.querySelector('.track-card').dataset.trackData = JSON.stringify(track);
+
+        if (tracksList) {
+            tracksList.appendChild(trackElement);
+        }
+    });
+
+    // Add video creation buttons after tracks are rendered
+    setTimeout(addVideoCreationButtons, 500);
+
+    // Update status text to show progressive loading info
+    const statusText = document.getElementById('statusText');
+    const readyCount = partialTracks.filter(t => t.ready).length;
+    const totalCount = partialTracks.length;
+
+    if (readyCount > 0 && statusText) {
+        statusText.textContent = `🎵 ${readyCount}/${totalCount} tracks ready for playback!`;
+    }
+}
+
+// Helper function to update track duration when audio loads
+function startBatchMerging(batchResultJson) {
+    const batchResult = JSON.parse(batchResultJson);
+
+    // Show progress
+    const progressAlert = document.createElement('div');
+    progressAlert.className = 'alert alert-info';
+    progressAlert.innerHTML = `
+        <div class="d-flex align-items-center">
+            <div class="spinner-border spinner-border-sm me-3" role="status"></div>
+            <div>
+                <h6 class="mb-1">Merging Audio & Creating Video...</h6>
+                <p class="mb-0 small">Processing ${batchResult.track_count} tracks. This may take a few minutes.</p>
+            </div>
+        </div>
+    `;
+
+    // Replace the merge button with progress
+    const mergeButton = event.target;
+    mergeButton.parentNode.replaceChild(progressAlert, mergeButton);
+
+    // Call the merge API
+    fetch('/api/music/merge-batch', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            tracks: batchResult.tracks,
+            fade_transitions: batchResult.fade_transitions,
+            create_video: batchResult.create_video
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show merged results
+            progressAlert.innerHTML = `
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-check-circle me-2"></i>Merge Complete!</h6>
+                    <p class="mb-2">Successfully merged ${data.track_count} tracks into a ${Math.floor(data.total_duration / 60)}-minute audio file.</p>
+                    <div class="d-flex gap-2">
+                        <a href="${data.merged_audio_url}" class="btn btn-success btn-sm" target="_blank">
+                            <i class="fas fa-download me-1"></i>Download Merged Audio
+                        </a>
+                        ${data.merged_video_url ? `
+                            <a href="${data.merged_video_url}" class="btn btn-primary btn-sm" target="_blank">
+                                <i class="fas fa-video me-1"></i>Download Video
+                            </a>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        } else {
+            throw new Error(data.error || 'Merge failed');
+        }
+    })
+    .catch(error => {
+        progressAlert.innerHTML = `
+            <div class="alert alert-danger">
+                <h6><i class="fas fa-exclamation-circle me-2"></i>Merge Failed</h6>
+                <p class="mb-0">Error: ${error.message}</p>
+                <p class="mb-0 small mt-1">Audio merging feature is coming soon! For now, you can download individual tracks.</p>
+            </div>
+        `;
+    });
+}
+
+function createVideoFromTrack(audioUrl, title) {
+    // TODO: Implement individual track video creation
+    console.log('Creating video for track:', title, audioUrl);
+    alert('Video creation functionality will be implemented next! For now, you can download the audio file.');
+}
+
+function updateTrackDuration(audioElement, trackId) {
+    try {
+        if (audioElement && audioElement.duration && !isNaN(audioElement.duration)) {
+            const minutes = Math.floor(audioElement.duration / 60);
+            const seconds = Math.floor(audioElement.duration % 60);
+            const durationText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            const trackCard = audioElement.closest('.track-card');
+            if (trackCard) {
+                const tagsElement = trackCard.querySelector('.track-tags');
+                if (tagsElement && tagsElement.textContent) {
+                    tagsElement.textContent = tagsElement.textContent.replace(/Duration: Loading\.\.\./, `Duration: ${durationText}`);
+                }
+            }
+        }
+    } catch (error) {
+        console.log('Error updating track duration:', error);
+        // Ignore errors - duration update is not critical
+    }
+}
+
+function showError(message) {
+    const btn = document.getElementById('generateBtn');
+    const status = document.getElementById('generationStatus');
+
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-play me-2"></i>Generate Music';
+    status.style.display = 'none';
+
+    alert(`Error: ${message}`);
+}
+
+// Model descriptions and validation
+const sunoModels = {
+    'V4_5PLUS': {
+        name: 'V4.5 PLUS - Premium quality',
+        description: 'Premium quality with enhanced features and longest duration',
+        maxDuration: 8,
+        maxPromptLength: 5000,
+        maxStyleLength: 1000,
+        simplePromptLimit: 400
+    },
+    'V4_5': {
+        name: 'V4.5 - Superior genre blending',
+        description: 'Superior genre blending with smarter prompts and faster output',
+        maxDuration: 8,
+        maxPromptLength: 5000,
+        maxStyleLength: 1000,
+        simplePromptLimit: 400
+    },
+    'V4': {
+        name: 'V4 - Best audio quality',
+        description: 'Best audio quality with refined song structure',
+        maxDuration: 4,
+        maxPromptLength: 3000,
+        maxStyleLength: 200,
+        simplePromptLimit: 400
+    },
+    'V3_5': {
+        name: 'V3.5 - Creative diversity',
+        description: 'Solid arrangements with creative diversity',
+        maxDuration: 4,
+        maxPromptLength: 3000,
+        maxStyleLength: 200,
+        simplePromptLimit: 400
+    }
+};
+
+// Update model information when selection changes
+function updateModelInfo() {
+    try {
+        const modelSelect = document.getElementById('sunoModelSelect');
+        if (!modelSelect) {
+            console.log('sunoModelSelect element not found in updateModelInfo');
+            return;
+        }
+
+        const selectedModel = modelSelect.value;
+        const modelInfo = sunoModels[selectedModel];
+
+        if (modelInfo) {
+            const descElement = document.getElementById('modelDescription');
+            if (descElement) {
+                descElement.textContent = modelInfo.description;
+            }
+            console.log(`🤖 Selected Suno Model: ${modelInfo.name} (up to ${modelInfo.maxDuration}min)`);
+
+            // Update character limits when model changes
+            updateCharacterLimits();
+        }
+    } catch (error) {
+        console.error('Error in updateModelInfo:', error);
+    }
+}
+
+// Initialize model selection on page load
+function initializeModelSelection() {
+    try {
+        // Set default model
+        const modelSelect = document.getElementById('sunoModelSelect');
+        if (modelSelect) {
+            modelSelect.value = 'V4_5PLUS';
+            updateModelInfo();
+        } else {
+            console.log('sunoModelSelect element not found in initializeModelSelection');
+        }
+    } catch (error) {
+        console.error('Error in initializeModelSelection:', error);
+    }
+}
+
+
+
+// Video Creation Pipeline Variables
+let currentSelectedTrack = null;
+let currentGeneratedImage = null;
+let currentVideoPath = null;
+let activeTasks = new Set();
+
+// Show video creation pipeline for a track
+function showVideoCreationPipeline(track) {
+    currentSelectedTrack = track;
+
+    // Update selected track info
+    document.getElementById('selectedTrackTitle').textContent = track.title || 'Generated Track';
+
+    // Show the pipeline
+    document.getElementById('videoCreationPipeline').style.display = 'block';
+
+    // Reset all steps
+    resetVideoCreationSteps();
+
+    // Load YouTube channels
+    loadYouTubeChannels();
+
+    // Scroll to video creation section
+    document.getElementById('videoCreationPipeline').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Reset all video creation steps
+function resetVideoCreationSteps() {
+    // Reset image step
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('generateImageBtn').disabled = false;
+    document.getElementById('generateImageBtn').innerHTML = '<i class="fas fa-palette me-2"></i>Generate Album Art';
+
+    // Hide subsequent steps
+    document.getElementById('videoStep').style.display = 'none';
+    document.getElementById('uploadStep').style.display = 'none';
+    document.getElementById('progressTracking').style.display = 'none';
+
+    // Reset variables
+    currentGeneratedImage = null;
+    currentVideoPath = null;
+}
+
+// Step 1: Generate Album Art
+function generateAlbumArt() {
+    if (!currentSelectedTrack) {
+        alert('Please select a track first');
+        return;
+    }
+
+    const btn = document.getElementById('generateImageBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Generating...';
+
+    // Prepare track data for image generation
+    const imageData = {
+        title: currentSelectedTrack.title || 'Generated Track',
+        genre: extractGenreFromTags(currentSelectedTrack.tags || ''),
+        style: 'modern music artwork'
+    };
+
+    fetch('/api/video/generate-image', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(imageData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            currentGeneratedImage = data.image_url;
+
+            // Show image preview
+            document.getElementById('generatedImage').src = data.image_url;
+            document.getElementById('imagePrompt').textContent = `Prompt used: ${data.prompt_used}`;
+            document.getElementById('imagePreview').style.display = 'block';
+
+            // Reset button
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-palette me-2"></i>Generate Another';
+
+        } else {
+            alert('Failed to generate image: ' + data.error);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-palette me-2"></i>Generate Album Art';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Network error occurred');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-palette me-2"></i>Generate Album Art';
+    });
+}
+
+// Regenerate image with same settings
+function regenerateImage() {
+    generateAlbumArt();
+}
+
+// Approve image and move to video step
+function approveImage() {
+    if (!currentGeneratedImage) {
+        alert('No image generated yet');
+        return;
+    }
+
+    // Show video creation step
+    document.getElementById('videoStep').style.display = 'block';
+    document.getElementById('videoStep').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Step 2: Create Video
+function createVideo() {
+    if (!currentSelectedTrack || !currentGeneratedImage) {
+        alert('Please complete previous steps first');
+        return;
+    }
+
+    const btn = document.getElementById('createVideoBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Creating...';
+
+    // Show progress tracking
+    document.getElementById('progressTracking').style.display = 'block';
+    updateProgress(0);
+
+    // Prepare video creation data
+    const videoData = {
+        audio_url: currentSelectedTrack.audio_url,
+        image_url: currentGeneratedImage,
+        title: currentSelectedTrack.title || 'Generated Track',
+        duration: currentSelectedTrack.duration || 120
+    };
+
+    fetch('/api/video/create', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(videoData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            currentVideoPath = data.video_path;
+
+            // Show video preview
+            document.getElementById('videoPreview').style.display = 'block';
+            document.getElementById('videoStep').scrollIntoView({ behavior: 'smooth' });
+
+            // Show upload step
+            document.getElementById('uploadStep').style.display = 'block';
+
+            // Reset button
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-film me-2"></i>Create Video';
+
+        } else {
+            alert('Failed to create video: ' + data.error);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-film me-2"></i>Create Video';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Network error occurred');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-film me-2"></i>Create Video';
+    });
+}
+
+// Step 3: Upload to YouTube
+function uploadToYouTube() {
+    if (!currentVideoPath) {
+        alert('Please create a video first');
+        return;
+    }
+
+    const btn = document.getElementById('uploadToYouTubeBtn');
+    const channelSelect = document.getElementById('youtubeChannelSelect');
+
+    if (!channelSelect.value) {
+        alert('Please select a YouTube channel');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Uploading...';
+
+    // Prepare upload data
+    const uploadData = {
+        video_path: currentVideoPath,
+        channel_id: channelSelect.value,
+        title: currentSelectedTrack.title || 'AI Generated Music',
+        description: `AI-generated music created with Suno AI. ${currentSelectedTrack.tags || ''}`,
+        tags: ['AI Music', 'Generated Music', 'Suno AI']
+    };
+
+    fetch('/api/youtube/upload', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(uploadData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Video uploaded successfully to YouTube!');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fab fa-youtube me-2"></i>Generate Meta & Upload';
+        } else {
+            alert('Failed to upload to YouTube: ' + data.error);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fab fa-youtube me-2"></i>Generate Meta & Upload';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Network error occurred');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fab fa-youtube me-2"></i>Generate Meta & Upload';
+    });
+}
+
+// Load YouTube channels
+function loadYouTubeChannels() {
+    const channelSelect = document.getElementById('youtubeChannelSelect');
+
+    fetch('/api/youtube/channels')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.channels.length > 0) {
+            channelSelect.innerHTML = '<option value="">Select Channel</option>';
+            data.channels.forEach(channel => {
+                const option = document.createElement('option');
+                option.value = channel.id;
+                option.textContent = channel.title;
+                channelSelect.appendChild(option);
+            });
+        } else {
+            channelSelect.innerHTML = '<option value="">No channels available</option>';
+        }
+    })
+    .catch(error => {
+        console.error('Error loading channels:', error);
+        channelSelect.innerHTML = '<option value="">Error loading channels</option>';
+    });
+}
+
+// Update progress bar
+function updateProgress(percent) {
+    const progressBar = document.getElementById('videoProgressBar');
+    const progressStatus = document.getElementById('progressStatus');
+
+    if (progressBar) {
+        progressBar.style.width = `${percent}%`;
+    }
+
+    if (progressStatus) {
+        if (percent < 25) {
+            progressStatus.textContent = 'Initializing...';
+        } else if (percent < 50) {
+            progressStatus.textContent = 'Processing audio...';
+        } else if (percent < 75) {
+            progressStatus.textContent = 'Adding visuals...';
+        } else if (percent < 100) {
+            progressStatus.textContent = 'Finalizing video...';
+        } else {
+            progressStatus.textContent = 'Complete!';
+        }
+    }
+}
+
+// Extract genre from tags
+function extractGenreFromTags(tags) {
+    if (!tags) return 'electronic';
+
+    const genreMap = {
+        'pop': 'pop',
+        'rock': 'rock',
+        'electronic': 'electronic',
+        'hip-hop': 'hip-hop',
+        'jazz': 'jazz',
+        'classical': 'classical',
+        'country': 'country',
+        'folk': 'folk',
+        'blues': 'blues',
+        'reggae': 'reggae',
+        'latin': 'latin',
+        'ambient': 'ambient',
+        'metal': 'metal',
+        'punk': 'punk',
+        'funk': 'funk',
+        'soul': 'soul',
+        'alternative': 'alternative',
+        'indie': 'indie',
+        'experimental': 'experimental',
+        'synthwave': 'synthwave',
+        'lofi': 'lofi',
+        'trap': 'trap',
+        'dubstep': 'dubstep',
+        'house': 'house',
+        'techno': 'techno',
+        'trance': 'trance',
+        'garage': 'garage',
+        'dnb': 'drum and bass',
+        'breakbeat': 'breakbeat',
+        'hardcore': 'hardcore',
+        'industrial': 'industrial',
+        'darkwave': 'darkwave',
+        'newwave': 'new wave',
+        'postrock': 'post-rock',
+        'shoegaze': 'shoegaze',
+        'emo': 'emo',
+        'screamo': 'screamo',
+        'grunge': 'grunge',
+        'ska': 'ska',
+        'swing': 'swing',
+        'bebop': 'bebop',
+        'gospel': 'gospel',
+        'motown': 'motown',
+        'disco': 'disco',
+        'afrobeat': 'afrobeat',
+        'dancehall': 'dancehall',
+        'soca': 'soca',
+        'calypso': 'calypso',
+        'bossa': 'bossa nova',
+        'flamenco': 'flamenco',
+        'fado': 'fado',
+        'klezmer': 'klezmer',
+        'celtic': 'celtic',
+        'bluegrass': 'bluegrass',
+        'americana': 'americana',
+        'singer-songwriter': 'singer-songwriter',
+        'chanson': 'chanson',
+        'cabaret': 'cabaret',
+        'opera': 'opera',
+        'orchestral': 'orchestral',
+        'soundtrack': 'soundtrack',
+        'video-game': 'video game',
+        'meditation': 'meditation',
+        'new-age': 'new age',
+        'drone': 'drone',
+        'minimalist': 'minimalist',
+        'avant-garde': 'avant-garde',
+        'noise': 'noise',
+        'krautrock': 'krautrock',
+        'prog': 'progressive',
+        'mathrock': 'math rock',
+        'djent': 'djent',
+        'metalcore': 'metalcore',
+        'deathcore': 'deathcore',
+        'blackgaze': 'blackgaze',
+        'vaporwave': 'vaporwave',
+        'chillhop': 'chillhop',
+        'future-funk': 'future funk',
+        'phonk': 'phonk',
+        'uk-drill': 'uk drill',
+        'grime': 'grime',
+        'garage-uk': 'uk garage',
+        'jungle': 'jungle',
+        'ragga': 'ragga',
+        'dub-techno': 'dub techno',
+        'minimal-techno': 'minimal techno',
+        'acid-house': 'acid house',
+        'deep-house': 'deep house',
+        'tech-house': 'tech house',
+        'progressive-house': 'progressive house',
+        'tribal-house': 'tribal house',
+        'euro-trance': 'euro trance',
+        'psytrance': 'psytrance',
+        'uplifting-trance': 'uplifting trance',
+        'balearic': 'balearic',
+        'italo-disco': 'italo disco',
+        'eurodance': 'eurodance',
+        'happy-hardcore': 'happy hardcore',
+        'gabber': 'gabber',
+        'speedcore': 'speedcore',
+        'breakcore': 'breakcore',
+        'idm': 'intelligent dance music',
+        'glitch': 'glitch',
+        'microhouse': 'microhouse',
+        'leftfield': 'leftfield',
+        'downtempo': 'downtempo',
+        'trip-hop': 'trip hop',
+        'nu-jazz': 'nu-jazz',
+        'acid-jazz': 'acid jazz',
+        'smooth-jazz': 'smooth jazz',
+        'latin-jazz': 'latin jazz',
+        'fusion-jazz': 'jazz fusion',
+        'free-jazz': 'free jazz',
+        'cool-jazz': 'cool jazz',
+        'hard-bop': 'hard bop',
+        'post-bop': 'post-bop',
+        'contemporary-jazz': 'contemporary jazz'
+    };
+
+    const tagsLower = tags.toLowerCase();
+    for (const [key, value] of Object.entries(genreMap)) {
+        if (tagsLower.includes(key)) {
+            return value;
+        }
+    }
+
+    return 'electronic'; // Default fallback
+}
+
+// Add video creation buttons to tracks
+function addVideoCreationButtons() {
+    const trackCards = document.querySelectorAll('.track-card');
+
+    trackCards.forEach(card => {
+        const trackData = JSON.parse(card.dataset.trackData || '{}');
+        const additionalOptions = card.querySelector('.mt-3.pt-3.border-top');
+
+        if (additionalOptions && trackData.audio_url) {
+            // Check if video button already exists
+            const existingVideoBtn = additionalOptions.querySelector('.btn-outline-warning');
+            if (!existingVideoBtn) {
+                const videoBtn = document.createElement('button');
+                videoBtn.className = 'btn btn-sm btn-outline-warning';
+                videoBtn.innerHTML = '<i class="fas fa-video me-1"></i>Create Video';
+                videoBtn.onclick = () => showVideoCreationPipeline(trackData);
+                additionalOptions.appendChild(videoBtn);
+            }
+        }
+    });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize model selection
+    initializeModelSelection();
+
+    // Set up vocal options toggle
+    const vocalTypeSelect = document.getElementById('vocalType');
+    if (vocalTypeSelect) {
+        vocalTypeSelect.addEventListener('change', updateVocalOptions);
+    }
+
+    // Set up genre change listener for subgenres
+    const genreSelect = document.getElementById('genreSelect');
+    if (genreSelect) {
+        genreSelect.addEventListener('change', updateSubgenres);
+    }
+
+    // Set up specialized category listeners
+    document.addEventListener('change', function(e) {
+        if (e.target.id === 'specializedSubcategory' ||
+            e.target.id === 'specializedTrackCount' ||
+            e.target.id === 'specializedOutput') {
+            updateSpecializedPreview();
+        }
+    });
+
+    // Initialize character counting
+    updateCharacterLimits();
+
+    console.log('🎵 Suno AI Music Generator initialized successfully!');
+});
+
+// Update vocal options based on selection
+function updateVocalOptions() {
+    const vocalType = document.getElementById('vocalType').value;
+    const vocalStyleRow = document.getElementById('vocalStyleRow');
+
+    if (vocalType === 'instrumental') {
+        vocalStyleRow.style.display = 'none';
+    } else {
+        vocalStyleRow.style.display = 'block';
+    }
+}
+
+// Update subgenres based on selected genre
+function updateSubgenres() {
+    const genreSelect = document.getElementById('genreSelect');
+    const subgenreSelect = document.getElementById('subgenreSelect');
+
+    if (!genreSelect || !subgenreSelect) return;
+
+    const selectedGenre = genreSelect.value;
+
+    // Clear existing options
+    subgenreSelect.innerHTML = '<option value="">Select Subgenre</option>';
+
+    // Define subgenres for each genre
+    const subgenres = {
+        'pop': ['Pop', 'Synth Pop', 'Power Pop', 'Teen Pop', 'Adult Contemporary', 'Dance Pop', 'Pop Rock', 'Indie Pop', 'Chamber Pop', 'Art Pop'],
+        'rock': ['Rock', 'Classic Rock', 'Alternative Rock', 'Indie Rock', 'Punk Rock', 'Hard Rock', 'Progressive Rock', 'Folk Rock', 'Southern Rock', 'Post-Punk'],
+        'electronic': ['EDM', 'House', 'Techno', 'Trance', 'Dubstep', 'Drum and Bass', 'Ambient', 'IDM', 'Glitch', 'Electro'],
+        'hiphop': ['Hip-Hop', 'Rap', 'Trap', 'Boom Bap', 'West Coast', 'East Coast', 'Southern Hip-Hop', 'Conscious Hip-Hop', 'Alternative Hip-Hop', 'Instrumental Hip-Hop'],
+        'jazz': ['Jazz', 'Bebop', 'Cool Jazz', 'Free Jazz', 'Fusion', 'Smooth Jazz', 'Acid Jazz', 'Nu-Jazz', 'Latin Jazz', 'Vocal Jazz'],
+        'classical': ['Classical', 'Baroque', 'Romantic', 'Modern Classical', 'Contemporary Classical', 'Chamber Music', 'Symphonic', 'Opera', 'Ballet', 'Orchestral'],
+        'country': ['Country', 'Bluegrass', 'Americana', 'Alt-Country', 'Country Rock', 'Country Pop', 'Honky Tonk', 'Western Swing', 'Outlaw Country', 'Neo-Traditional Country'],
+        'folk': ['Folk', 'Folk Rock', 'Indie Folk', 'Traditional Folk', 'Contemporary Folk', 'Folk Pop', 'Anti-Folk', 'Freak Folk', 'Americana', 'Singer-Songwriter'],
+        'blues': ['Blues', 'Chicago Blues', 'Delta Blues', 'Electric Blues', 'Acoustic Blues', 'Blues Rock', 'Jump Blues', 'Boogie Woogie', 'Texas Blues', 'West Coast Blues'],
+        'reggae': ['Reggae', 'Dub', 'Dancehall', 'Roots Reggae', 'Rocksteady', 'Ska', 'Ragga', 'Reggaeton', 'Dubstep', 'Digital Reggae'],
+        'latin': ['Latin', 'Salsa', 'Merengue', 'Cumbia', 'Tango', 'Bossa Nova', 'Flamenco', 'Rumba', 'Bachata', 'Latin Pop'],
+        'world': ['World Music', 'African', 'Asian', 'Middle Eastern', 'Celtic', 'Indian Classical', 'Arabic', 'Brazilian', 'Caribbean', 'Indigenous'],
+        'ambient': ['Ambient', 'Dark Ambient', 'Space Ambient', 'New Age', 'Meditation', 'Soundscapes', 'Drone', 'Minimalist', 'Experimental Ambient', 'Nature Sounds'],
+        'metal': ['Metal', 'Heavy Metal', 'Thrash Metal', 'Death Metal', 'Black Metal', 'Power Metal', 'Progressive Metal', 'Gothic Metal', 'Symphonic Metal', 'Folk Metal'],
+        'punk': ['Punk', 'Punk Rock', 'Post-Punk', 'Hardcore Punk', 'Pop Punk', 'Ska Punk', 'Anarcho-Punk', 'Street Punk', 'Art Punk', 'New Wave'],
+        'funk': ['Funk', 'Funk Rock', 'Acid Funk', 'G-Funk', 'P-Funk', 'Boogie', 'Disco Funk', 'Jazz Funk', 'Funk Metal', 'Neo-Funk'],
+        'soul': ['Soul', 'R&B', 'Motown', 'Northern Soul', 'Deep Soul', 'Psychedelic Soul', 'Blue-Eyed Soul', 'Neo-Soul', 'Contemporary R&B', 'Soul Blues'],
+        'alternative': ['Alternative', 'Alternative Rock', 'Grunge', 'Britpop', 'Shoegaze', 'Dream Pop', 'Noise Pop', 'College Rock', 'Jangle Pop', 'Post-Grunge'],
+        'indie': ['Indie', 'Indie Rock', 'Indie Pop', 'Indie Folk', 'Indie Electronic', 'Lo-Fi Indie', 'Indie Hip-Hop', 'Indie Classical', 'Indie Jazz', 'Indie Experimental'],
+        'experimental': ['Experimental', 'Avant-Garde', 'Noise', 'Free Improvisation', 'Sound Art', 'Electroacoustic', 'Musique Concrète', 'Glitch', 'IDM', 'Post-Rock'],
+        'synthwave': ['Synthwave', 'Retrowave', 'Outrun', 'Dark Synth', 'Future Funk', 'Vaporwave', 'Chillwave', 'Synthpop', 'New Wave', 'Post-Punk'],
+        'lofi': ['Lo-Fi', 'Lo-Fi Hip-Hop', 'Chillhop', 'Lo-Fi Beats', 'Lo-Fi Jazz', 'Lo-Fi Soul', 'Lo-Fi Electronic', 'Lo-Fi Ambient', 'Lo-Fi Rock', 'Lo-Fi Folk'],
+        'trap': ['Trap', 'Southern Trap', 'Trap Soul', 'Trap Metal', 'Cloud Rap', 'Soundcloud Rap', 'Trap Beats', 'Trap EDM', 'Trap Pop', 'Trap Rock'],
+        'dubstep': ['Dubstep', 'Brostep', 'Melodic Dubstep', 'Dubstep EDM', 'Dubstep Metal', 'Dubstep Pop', 'Dubstep Rock', 'Dubstep Hip-Hop', 'Dubstep Electronic', 'Dubstep Experimental'],
+        'house': ['House', 'Deep House', 'Tech House', 'Progressive House', 'Chicago House', 'Acid House', 'Funky House', 'Minimal House', 'Big Room House', 'Tropical House'],
+        'techno': ['Techno', 'Detroit Techno', 'Minimal Techno', 'Industrial Techno', 'Dub Techno', 'Tech House', 'Hard Techno', 'Ambient Techno', 'Intelligent Techno', 'Experimental Techno'],
+        'trance': ['Trance', 'Progressive Trance', 'Uplifting Trance', 'Psychedelic Trance', 'Goa Trance', 'Hard Trance', 'Tech Trance', 'Vocal Trance', 'Epic Trance', 'Dream Trance'],
+        'garage': ['Garage', 'UK Garage', '2-Step Garage', 'Speed Garage', 'Dubstep Garage', 'Garage House', 'Garage Rock', 'Garage Punk', 'Garage Pop', 'Garage Electronic'],
+        'dnb': ['Drum and Bass', 'Jungle', 'Liquid Drum and Bass', 'Neurofunk', 'Jump-Up', 'Atmospheric Drum and Bass', 'Techstep', 'Darkstep', 'Intelligent Drum and Bass', 'Breakbeat'],
+        'breakbeat': ['Breakbeat', 'Big Beat', 'Breakbeat Hardcore', 'Breakbeat Electronic', 'Breakbeat Hip-Hop', 'Breakbeat Rock', 'Breakbeat Metal', 'Breakbeat Experimental', 'Breakbeat Ambient', 'Breakbeat Jazz'],
+        'hardcore': ['Hardcore', 'Happy Hardcore', 'Gabber', 'Speedcore', 'Breakcore', 'Industrial Hardcore', 'Freeform Hardcore', 'Digital Hardcore', 'Terrorcore', 'Hardcore Punk'],
+        'industrial': ['Industrial', 'Industrial Rock', 'Industrial Metal', 'EBM', 'Power Electronics', 'Noise Industrial', 'Dark Ambient Industrial', 'Industrial Experimental', 'Industrial Electronic', 'Industrial Ambient'],
+        'darkwave': ['Darkwave', 'Coldwave', 'Gothic Rock', 'Deathrock', 'Ethereal Wave', 'Neoclassical Darkwave', 'Dark Ambient', 'Dark Electro', 'Dark Synth', 'Dark Industrial'],
+        'newwave': ['New Wave', 'Post-Punk', 'Synthpop', 'New Romantic', 'Coldwave', 'Gothic Rock', 'Alternative Dance', 'Sophisti-Pop', 'New Wave Electronic', 'New Wave Rock'],
+        'postrock': ['Post-Rock', 'Instrumental Post-Rock', 'Math Rock', 'Post-Metal', 'Post-Hardcore', 'Shoegaze', 'Slowcore', 'Sadcore', 'Post-Rock Electronic', 'Post-Rock Ambient'],
+        'shoegaze': ['Shoegaze', 'Dream Pop', 'Slowcore', 'Sadcore', 'Blackgaze', 'Post-Rock', 'Noise Pop', 'Ambient Shoegaze', 'Shoegaze Metal', 'Shoegaze Electronic'],
+        'emo': ['Emo', 'Emo Rock', 'Screamo', 'Post-Hardcore', 'Pop Punk', 'Indie Emo', 'Math Rock', 'Emo Revival', 'Emo Hip-Hop', 'Emo Electronic'],
+        'screamo': ['Screamo', 'Post-Hardcore', 'Math Rock', 'Grindcore', 'Powerviolence', 'Screamo Metal', 'Screamo Punk', 'Screamo Electronic', 'Screamo Experimental', 'Screamo Ambient'],
+        'grunge': ['Grunge', 'Alternative Rock', 'Post-Grunge', 'Grunge Rock', 'Grunge Metal', 'Grunge Punk', 'Grunge Electronic', 'Grunge Ambient', 'Grunge Experimental', 'Grunge Pop'],
+        'ska': ['Ska', 'Ska Punk', 'Third Wave Ska', 'Two-Tone', 'Ska Rock', 'Ska Reggae', 'Ska Jazz', 'Ska Electronic', 'Ska Hip-Hop', 'Ska Experimental'],
+        'swing': ['Swing', 'Big Band Swing', 'Gypsy Swing', 'Western Swing', 'Neo-Swing', 'Swing Jazz', 'Swing Rock', 'Swing Electronic', 'Swing Hip-Hop', 'Swing Experimental'],
+        'bebop': ['Bebop', 'Hard Bop', 'Cool Jazz', 'Modal Jazz', 'Free Jazz', 'Bebop Fusion', 'Bebop Rock', 'Bebop Electronic', 'Bebop Hip-Hop', 'Bebop Experimental'],
+        'gospel': ['Gospel', 'Contemporary Gospel', 'Traditional Gospel', 'Gospel Blues', 'Gospel Jazz', 'Gospel Rock', 'Gospel Hip-Hop', 'Gospel Electronic', 'Gospel Soul', 'Gospel R&B'],
+        'motown': ['Motown', 'Soul', 'R&B', 'Northern Soul', 'Deep Soul', 'Psychedelic Soul', 'Blue-Eyed Soul', 'Neo-Soul', 'Contemporary R&B', 'Soul Blues'],
+        'disco': ['Disco', 'Disco Funk', 'Euro Disco', 'Italo Disco', 'Hi-NRG', 'Nu-Disco', 'Disco House', 'Disco Electronic', 'Disco Pop', 'Disco Rock'],
+        'afrobeat': ['Afrobeat', 'Highlife', 'Juju', 'Palm-Wine', 'Afro-Funk', 'Afro-Jazz', 'Afro-Rock', 'Afro-Electronic', 'Afro-Hip-Hop', 'Afro-Experimental'],
+        'dancehall': ['Dancehall', 'Ragga', 'Dub', 'Reggae', 'Dancehall Hip-Hop', 'Dancehall Electronic', 'Dancehall Pop', 'Dancehall Rock', 'Dancehall Jazz', 'Dancehall Experimental'],
+        'soca': ['Soca', 'Calypso', 'Parang', 'Chutney Soca', 'Power Soca', 'Groovy Soca', 'Soca Electronic', 'Soca Hip-Hop', 'Soca Pop', 'Soca Rock'],
+        'calypso': ['Calypso', 'Soca', 'Parang', 'Steel Drum', 'Calypso Jazz', 'Calypso Electronic', 'Calypso Hip-Hop', 'Calypso Pop', 'Calypso Rock', 'Calypso Experimental'],
+        'bossa': ['Bossa Nova', 'Samba', 'MPB', 'Tropicalia', 'Bossa Jazz', 'Bossa Electronic', 'Bossa Hip-Hop', 'Bossa Pop', 'Bossa Rock', 'Bossa Experimental'],
+        'flamenco': ['Flamenco', 'Nuevo Flamenco', 'Flamenco Jazz', 'Flamenco Rock', 'Flamenco Electronic', 'Flamenco Hip-Hop', 'Flamenco Pop', 'Flamenco Classical', 'Flamenco Experimental', 'Flamenco World'],
+        'fado': ['Fado', 'Portuguese Music', 'Lisbon Fado', 'Coimbra Fado', 'Modern Fado', 'Fado Jazz', 'Fado Electronic', 'Fado Hip-Hop', 'Fado Pop', 'Fado Rock'],
+        'klezmer': ['Klezmer', 'Yiddish Music', 'Jewish Music', 'Eastern European Folk', 'Klezmer Jazz', 'Klezmer Electronic', 'Klezmer Hip-Hop', 'Klezmer Pop', 'Klezmer Rock', 'Klezmer Experimental'],
+        'celtic': ['Celtic', 'Irish Folk', 'Scottish Folk', 'Welsh Folk', 'Breton Folk', 'Celtic Rock', 'Celtic Metal', 'Celtic Electronic', 'Celtic Hip-Hop', 'Celtic Pop'],
+        'bluegrass': ['Bluegrass', 'Old-Time', 'Newgrass', 'Progressive Bluegrass', 'Bluegrass Gospel', 'Bluegrass Jazz', 'Bluegrass Electronic', 'Bluegrass Hip-Hop', 'Bluegrass Pop', 'Bluegrass Rock'],
+        'americana': ['Americana', 'Alt-Country', 'Roots Rock', 'Folk Rock', 'Country Rock', 'Americana Electronic', 'Americana Hip-Hop', 'Americana Pop', 'Americana Jazz', 'Americana Experimental'],
+        'singer-songwriter': ['Singer-Songwriter', 'Folk', 'Indie Folk', 'Contemporary Folk', 'Singer-Songwriter Rock', 'Singer-Songwriter Electronic', 'Singer-Songwriter Hip-Hop', 'Singer-Songwriter Pop', 'Singer-Songwriter Jazz', 'Singer-Songwriter Experimental'],
+        'chanson': ['Chanson', 'French Chanson', 'Nouvelle Chanson', 'Chanson Jazz', 'Chanson Electronic', 'Chanson Hip-Hop', 'Chanson Pop', 'Chanson Rock', 'Chanson Classical', 'Chanson Experimental'],
+        'cabaret': ['Cabaret', 'Brechtian Cabaret', 'Modern Cabaret', 'Cabaret Jazz', 'Cabaret Electronic', 'Cabaret Hip-Hop', 'Cabaret Pop', 'Cabaret Rock', 'Cabaret Classical', 'Cabaret Experimental'],
+        'opera': ['Opera', 'Classical Opera', 'Contemporary Opera', 'Opera Buffa', 'Opera Seria', 'Opera Jazz', 'Opera Electronic', 'Opera Hip-Hop', 'Opera Pop', 'Opera Rock'],
+        'orchestral': ['Orchestral', 'Symphonic', 'Chamber Orchestral', 'Contemporary Orchestral', 'Film Orchestral', 'Orchestral Jazz', 'Orchestral Electronic', 'Orchestral Hip-Hop', 'Orchestral Pop', 'Orchestral Rock'],
+        'soundtrack': ['Soundtrack', 'Film Score', 'TV Score', 'Video Game Music', 'Contemporary Classical', 'Ambient Soundtrack', 'Electronic Soundtrack', 'Jazz Soundtrack', 'Rock Soundtrack', 'Experimental Soundtrack'],
+        'video-game': ['Video Game Music', 'Chiptune', '8-Bit', '16-Bit', 'Game Score', 'Video Game Electronic', 'Video Game Jazz', 'Video Game Rock', 'Video Game Hip-Hop', 'Video Game Classical'],
+        'meditation': ['Meditation', 'Meditation Ambient', 'Meditation Classical', 'Meditation Electronic', 'Meditation Jazz', 'Meditation World', 'Meditation New Age', 'Meditation Drone', 'Meditation Minimalist', 'Meditation Experimental'],
+        'new-age': ['New Age', 'New Age Ambient', 'New Age Classical', 'New Age Electronic', 'New Age Jazz', 'New Age World', 'New Age Piano', 'New Age Guitar', 'New Age Flute', 'New Age Experimental'],
+        'drone': ['Drone', 'Drone Ambient', 'Drone Classical', 'Drone Electronic', 'Drone Experimental', 'Drone Minimalist', 'Drone Noise', 'Drone Industrial', 'Drone Metal', 'Drone Rock'],
+        'minimalist': ['Minimalist', 'Minimalist Classical', 'Minimalist Electronic', 'Minimalist Ambient', 'Minimalist Jazz', 'Minimalist Experimental', 'Minimalist Rock', 'Minimalist Pop', 'Minimalist Hip-Hop', 'Minimalist World'],
+        'avant-garde': ['Avant-Garde', 'Avant-Garde Classical', 'Avant-Garde Electronic', 'Avant-Garde Jazz', 'Avant-Garde Rock', 'Avant-Garde Experimental', 'Avant-Garde Noise', 'Avant-Garde Industrial', 'Avant-Garde Metal', 'Avant-Garde Hip-Hop'],
+        'noise': ['Noise', 'Noise Rock', 'Noise Electronic', 'Noise Experimental', 'Noise Industrial', 'Noise Metal', 'Noise Punk', 'Noise Ambient', 'Noise Classical', 'Noise Jazz'],
+        'krautrock': ['Krautrock', 'Krautrock Electronic', 'Krautrock Experimental', 'Krautrock Rock', 'Krautrock Ambient', 'Krautrock Jazz', 'Krautrock Classical', 'Krautrock Metal', 'Krautrock Punk', 'Krautrock Hip-Hop'],
+        'prog': ['Progressive', 'Progressive Rock', 'Progressive Metal', 'Progressive Electronic', 'Progressive Jazz', 'Progressive Classical', 'Progressive Experimental', 'Progressive Ambient', 'Progressive Hip-Hop', 'Progressive Pop'],
+        'mathrock': ['Math Rock', 'Math Rock Experimental', 'Math Rock Electronic', 'Math Rock Jazz', 'Math Rock Classical', 'Math Rock Metal', 'Math Rock Punk', 'Math Rock Ambient', 'Math Rock Hip-Hop', 'Math Rock Pop'],
+        'djent': ['Djent', 'Djent Metal', 'Djent Electronic', 'Djent Experimental', 'Djent Jazz', 'Djent Classical', 'Djent Rock', 'Djent Punk', 'Djent Ambient', 'Djent Hip-Hop'],
+        'metalcore': ['Metalcore', 'Metalcore Metal', 'Metalcore Electronic', 'Metalcore Experimental', 'Metalcore Jazz', 'Metalcore Classical', 'Metalcore Rock', 'Metalcore Punk', 'Metalcore Ambient', 'Metalcore Hip-Hop'],
+        'deathcore': ['Deathcore', 'Deathcore Metal', 'Deathcore Electronic', 'Deathcore Experimental', 'Deathcore Jazz', 'Deathcore Classical', 'Deathcore Rock', 'Deathcore Punk', 'Deathcore Ambient', 'Deathcore Hip-Hop'],
+        'blackgaze': ['Blackgaze', 'Blackgaze Metal', 'Blackgaze Electronic', 'Blackgaze Experimental', 'Blackgaze Jazz', 'Blackgaze Classical', 'Blackgaze Rock', 'Blackgaze Punk', 'Blackgaze Ambient', 'Blackgaze Shoegaze'],
+        'vaporwave': ['Vaporwave', 'Vaporwave Electronic', 'Vaporwave Experimental', 'Vaporwave Hip-Hop', 'Vaporwave Pop', 'Vaporwave Rock', 'Vaporwave Jazz', 'Vaporwave Classical', 'Vaporwave Ambient', 'Vaporwave Experimental'],
+        'chillhop': ['Chillhop', 'Chillhop Hip-Hop', 'Chillhop Electronic', 'Chillhop Jazz', 'Chillhop Ambient', 'Chillhop Rock', 'Chillhop Pop', 'Chillhop Classical', 'Chillhop Experimental', 'Chillhop World'],
+        'future-funk': ['Future Funk', 'Future Funk Electronic', 'Future Funk Hip-Hop', 'Future Funk Pop', 'Future Funk Rock', 'Future Funk Jazz', 'Future Funk Classical', 'Future Funk Ambient', 'Future Funk Experimental', 'Future Funk World'],
+        'phonk': ['Phonk', 'Phonk Hip-Hop', 'Phonk Electronic', 'Phonk Rock', 'Phonk Pop', 'Phonk Jazz', 'Phonk Classical', 'Phonk Ambient', 'Phonk Experimental', 'Phonk World'],
+        'uk-drill': ['UK Drill', 'UK Drill Hip-Hop', 'UK Drill Electronic', 'UK Drill Rock', 'UK Drill Pop', 'UK Drill Jazz', 'UK Drill Classical', 'UK Drill Ambient', 'UK Drill Experimental', 'UK Drill World'],
+        'grime': ['Grime', 'Grime Hip-Hop', 'Grime Electronic', 'Grime Rock', 'Grime Pop', 'Grime Jazz', 'Grime Classical', 'Grime Ambient', 'Grime Experimental', 'Grime World'],
+        'garage-uk': ['UK Garage', 'UK Garage Electronic', 'UK Garage Hip-Hop', 'UK Garage Rock', 'UK Garage Pop', 'UK Garage Jazz', 'UK Garage Classical', 'UK Garage Ambient', 'UK Garage Experimental', 'UK Garage World'],
+        'jungle': ['Jungle', 'Jungle Electronic', 'Jungle Hip-Hop', 'Jungle Rock', 'Jungle Pop', 'Jungle Jazz', 'Jungle Classical', 'Jungle Ambient', 'Jungle Experimental', 'Jungle World'],
+        'ragga': ['Ragga', 'Ragga Reggae', 'Ragga Hip-Hop', 'Ragga Electronic', 'Ragga Rock', 'Ragga Pop', 'Ragga Jazz', 'Ragga Classical', 'Ragga Ambient', 'Ragga Experimental'],
+        'dub-techno': ['Dub Techno', 'Dub Techno Electronic', 'Dub Techno Experimental', 'Dub Techno Ambient', 'Dub Techno Jazz', 'Dub Techno Classical', 'Dub Techno Rock', 'Dub Techno Pop', 'Dub Techno Hip-Hop', 'Dub Techno World'],
+        'minimal-techno': ['Minimal Techno', 'Minimal Techno Electronic', 'Minimal Techno Experimental', 'Minimal Techno Ambient', 'Minimal Techno Jazz', 'Minimal Techno Classical', 'Minimal Techno Rock', 'Minimal Techno Pop', 'Minimal Techno Hip-Hop', 'Minimal Techno World'],
+        'acid-house': ['Acid House', 'Acid House Electronic', 'Acid House Experimental', 'Acid House Ambient', 'Acid House Jazz', 'Acid House Classical', 'Acid House Rock', 'Acid House Pop', 'Acid House Hip-Hop', 'Acid House World'],
+        'deep-house': ['Deep House', 'Deep House Electronic', 'Deep House Experimental', 'Deep House Ambient', 'Deep House Jazz', 'Deep House Classical', 'Deep House Rock', 'Deep House Pop', 'Deep House Hip-Hop', 'Deep House World'],
+        'tech-house': ['Tech House', 'Tech House Electronic', 'Tech House Experimental', 'Tech House Ambient', 'Tech House Jazz', 'Tech House Classical', 'Tech House Rock', 'Tech House Pop', 'Tech House Hip-Hop', 'Tech House World'],
+        'progressive-house': ['Progressive House', 'Progressive House Electronic', 'Progressive House Experimental', 'Progressive House Ambient', 'Progressive House Jazz', 'Progressive House Classical', 'Progressive House Rock', 'Progressive House Pop', 'Progressive House Hip-Hop', 'Progressive House World'],
+        'tribal-house': ['Tribal House', 'Tribal House Electronic', 'Tribal House Experimental', 'Tribal House Ambient', 'Tribal House Jazz', 'Tribal House Classical', 'Tribal House Rock', 'Tribal House Pop', 'Tribal House Hip-Hop', 'Tribal House World'],
+        'euro-trance': ['Euro Trance', 'Euro Trance Electronic', 'Euro Trance Experimental', 'Euro Trance Ambient', 'Euro Trance Jazz', 'Euro Trance Classical', 'Euro Trance Rock', 'Euro Trance Pop', 'Euro Trance Hip-Hop', 'Euro Trance World'],
+        'psytrance': ['Psytrance', 'Psytrance Electronic', 'Psytrance Experimental', 'Psytrance Ambient', 'Psytrance Jazz', 'Psytrance Classical', 'Psytrance Rock', 'Psytrance Pop', 'Psytrance Hip-Hop', 'Psytrance World'],
+        'uplifting-trance': ['Uplifting Trance', 'Uplifting Trance Electronic', 'Uplifting Trance Experimental', 'Uplifting Trance Ambient', 'Uplifting Trance Jazz', 'Uplifting Trance Classical', 'Uplifting Trance Rock', 'Uplifting Trance Pop', 'Uplifting Trance Hip-Hop', 'Uplifting Trance World'],
+        'balearic': ['Balearic', 'Balearic Electronic', 'Balearic Experimental', 'Balearic Ambient', 'Balearic Jazz', 'Balearic Classical', 'Balearic Rock', 'Balearic Pop', 'Balearic Hip-Hop', 'Balearic World'],
+        'italo-disco': ['Italo Disco', 'Italo Disco Electronic', 'Italo Disco Experimental', 'Italo Disco Ambient', 'Italo Disco Jazz', 'Italo Disco Classical', 'Italo Disco Rock', 'Italo Disco Pop', 'Italo Disco Hip-Hop', 'Italo Disco World'],
+        'eurodance': ['Eurodance', 'Eurodance Electronic', 'Eurodance Experimental', 'Eurodance Ambient', 'Eurodance Jazz', 'Eurodance Classical', 'Eurodance Rock', 'Eurodance Pop', 'Eurodance Hip-Hop', 'Eurodance World'],
+        'happy-hardcore': ['Happy Hardcore', 'Happy Hardcore Electronic', 'Happy Hardcore Experimental', 'Happy Hardcore Ambient', 'Happy Hardcore Jazz', 'Happy Hardcore Classical', 'Happy Hardcore Rock', 'Happy Hardcore Pop', 'Happy Hardcore Hip-Hop', 'Happy Hardcore World'],
+        'gabber': ['Gabber', 'Gabber Electronic', 'Gabber Experimental', 'Gabber Ambient', 'Gabber Jazz', 'Gabber Classical', 'Gabber Rock', 'Gabber Pop', 'Gabber Hip-Hop', 'Gabber World'],
+        'speedcore': ['Speedcore', 'Speedcore Electronic', 'Speedcore Experimental', 'Speedcore Ambient', 'Speedcore Jazz', 'Speedcore Classical', 'Speedcore Rock', 'Speedcore Pop', 'Speedcore Hip-Hop', 'Speedcore World'],
+        'breakcore': ['Breakcore', 'Breakcore Electronic', 'Breakcore Experimental', 'Breakcore Ambient', 'Breakcore Jazz', 'Breakcore Classical', 'Breakcore Rock', 'Breakcore Pop', 'Breakcore Hip-Hop', 'Breakcore World'],
+        'idm': ['IDM', 'IDM Electronic', 'IDM Experimental', 'IDM Ambient', 'IDM Jazz', 'IDM Classical', 'IDM Rock', 'IDM Pop', 'IDM Hip-Hop', 'IDM World'],
+        'glitch': ['Glitch', 'Glitch Electronic', 'Glitch Experimental', 'Glitch Ambient', 'Glitch Jazz', 'Glitch Classical', 'Glitch Rock', 'Glitch Pop', 'Glitch Hip-Hop', 'Glitch World'],
+        'microhouse': ['Microhouse', 'Microhouse Electronic', 'Microhouse Experimental', 'Microhouse Ambient', 'Microhouse Jazz', 'Microhouse Classical', 'Microhouse Rock', 'Microhouse Pop', 'Microhouse Hip-Hop', 'Microhouse World'],
+        'leftfield': ['Leftfield', 'Leftfield Electronic', 'Leftfield Experimental', 'Leftfield Ambient', 'Leftfield Jazz', 'Leftfield Classical', 'Leftfield Rock', 'Leftfield Pop', 'Leftfield Hip-Hop', 'Leftfield World'],
+        'downtempo': ['Downtempo', 'Downtempo Electronic', 'Downtempo Experimental', 'Downtempo Ambient', 'Downtempo Jazz', 'Downtempo Classical', 'Downtempo Rock', 'Downtempo Pop', 'Downtempo Hip-Hop', 'Downtempo World'],
+        'trip-hop': ['Trip Hop', 'Trip Hop Electronic', 'Trip Hop Experimental', 'Trip Hop Ambient', 'Trip Hop Jazz', 'Trip Hop Classical', 'Trip Hop Rock', 'Trip Hop Pop', 'Trip Hop Hip-Hop', 'Trip Hop World'],
+        'nu-jazz': ['Nu-Jazz', 'Nu-Jazz Electronic', 'Nu-Jazz Experimental', 'Nu-Jazz Ambient', 'Nu-Jazz Jazz', 'Nu-Jazz Classical', 'Nu-Jazz Rock', 'Nu-Jazz Pop', 'Nu-Jazz Hip-Hop', 'Nu-Jazz World'],
+        'acid-jazz': ['Acid Jazz', 'Acid Jazz Electronic', 'Acid Jazz Experimental', 'Acid Jazz Ambient', 'Acid Jazz Jazz', 'Acid Jazz Classical', 'Acid Jazz Rock', 'Acid Jazz Pop', 'Acid Jazz Hip-Hop', 'Acid Jazz World'],
+        'smooth-jazz': ['Smooth Jazz', 'Smooth Jazz Electronic', 'Smooth Jazz Experimental', 'Smooth Jazz Ambient', 'Smooth Jazz Jazz', 'Smooth Jazz Classical', 'Smooth Jazz Rock', 'Smooth Jazz Pop', 'Smooth Jazz Hip-Hop', 'Smooth Jazz World'],
+        'latin-jazz': ['Latin Jazz', 'Latin Jazz Electronic', 'Latin Jazz Experimental', 'Latin Jazz Ambient', 'Latin Jazz Jazz', 'Latin Jazz Classical', 'Latin Jazz Rock', 'Latin Jazz Pop', 'Latin Jazz Hip-Hop', 'Latin Jazz World'],
+        'fusion-jazz': ['Jazz Fusion', 'Jazz Fusion Electronic', 'Jazz Fusion Experimental', 'Jazz Fusion Ambient', 'Jazz Fusion Jazz', 'Jazz Fusion Classical', 'Jazz Fusion Rock', 'Jazz Fusion Pop', 'Jazz Fusion Hip-Hop', 'Jazz Fusion World'],
+        'free-jazz': ['Free Jazz', 'Free Jazz Electronic', 'Free Jazz Experimental', 'Free Jazz Ambient', 'Free Jazz Jazz', 'Free Jazz Classical', 'Free Jazz Rock', 'Free Jazz Pop', 'Free Jazz Hip-Hop', 'Free Jazz World'],
+        'cool-jazz': ['Cool Jazz', 'Cool Jazz Electronic', 'Cool Jazz Experimental', 'Cool Jazz Ambient', 'Cool Jazz Jazz', 'Cool Jazz Classical', 'Cool Jazz Rock', 'Cool Jazz Pop', 'Cool Jazz Hip-Hop', 'Cool Jazz World'],
+        'hard-bop': ['Hard Bop', 'Hard Bop Electronic', 'Hard Bop Experimental', 'Hard Bop Ambient', 'Hard Bop Jazz', 'Hard Bop Classical', 'Hard Bop Rock', 'Hard Bop Pop', 'Hard Bop Hip-Hop', 'Hard Bop World'],
+        'post-bop': ['Post-Bop', 'Post-Bop Electronic', 'Post-Bop Experimental', 'Post-Bop Ambient', 'Post-Bop Jazz', 'Post-Bop Classical', 'Post-Bop Rock', 'Post-Bop Pop', 'Post-Bop Hip-Hop', 'Post-Bop World'],
+        'contemporary-jazz': ['Contemporary Jazz', 'Contemporary Jazz Electronic', 'Contemporary Jazz Experimental', 'Contemporary Jazz Ambient', 'Contemporary Jazz Jazz', 'Contemporary Jazz Classical', 'Contemporary Jazz Rock', 'Contemporary Jazz Pop', 'Contemporary Jazz Hip-Hop', 'Contemporary Jazz World']
+    };
+
+    // Add subgenres for selected genre
+    if (selectedGenre && subgenres[selectedGenre]) {
+        subgenres[selectedGenre].forEach(sub => {
+            const option = document.createElement('option');
+            option.value = sub.toLowerCase().replace(/\s+/g, '-');
+            option.textContent = sub;
+            subgenreSelect.appendChild(option);
+        });
+    }
+}
+
+console.log('🎵 Suno AI Music Generator initialized successfully!');
+</script>
+{% endblock %}

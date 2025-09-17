@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}YouTube Channels - AI Music Empire{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Add New Channel</h5>
+            </div>
+            <div class="card-body">
+                <form id="addChannelForm">
+                    <div class="mb-3">
+                        <label for="channelName" class="form-label">Channel Name</label>
+                        <input type="text" class="form-control" id="channelName" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Channel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Your Channels</h5>
+            </div>
+            <div class="card-body">
+                <div id="channelsList">
+                    <!-- Channels will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('addChannelForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const channelName = document.getElementById('channelName').value;
+
+    try {
+        const response = await fetch('/channels', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ name: channelName })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            alert(`Channel "${data.name}" added successfully!`);
+            document.getElementById('channelName').value = '';
+            loadChannels();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    } catch (error) {
+        alert('Error adding channel: ' + error.message);
+    }
+});
+
+async function loadChannels() {
+    try {
+        // For now, we'll simulate loading channels
+        // In a real app, you'd have an endpoint to get channels
+        const channelsList = document.getElementById('channelsList');
+        channelsList.innerHTML = '<p class="text-muted">Channels will be displayed here after creation.</p>';
+    } catch (error) {
+        console.error('Error loading channels:', error);
+    }
+}
+
+// Load channels on page load
+loadChannels();
+</script>
+{% endblock %}

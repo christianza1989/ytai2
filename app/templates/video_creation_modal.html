@@ -1,0 +1,225 @@
+<!-- Video Creation Modal -->
+<div class="modal fade" id="videoCreationModal" tabindex="-1" aria-labelledby="videoCreationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="videoCreationModalLabel">
+                    <i class="fas fa-video me-2"></i>
+                    Generate Video
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Progress Bar -->
+                <div class="mb-4">
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated"
+                             id="videoCreationProgress"
+                             style="width: 0%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <small class="text-muted" id="progressText">Initializing...</small>
+                        <small class="text-muted" id="progressStep">Step 1 of 3</small>
+                    </div>
+                </div>
+
+                <!-- Step 1: Image Generation -->
+                <div id="step1" class="step-content">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-image fa-3x text-primary mb-3"></i>
+                        <h4>Step 1: Generate Image</h4>
+                        <p class="text-muted">Create a stunning visual for your music video</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                    <form id="imageGenerationForm">
+                        <div class="mb-3">
+                            <label for="imagePrompt" class="form-label">Image Prompt</label>
+                            <textarea class="form-control" id="imagePrompt" name="prompt" rows="4"
+                                placeholder="Describe the visual style for your music video..."></textarea>
+                            <div class="form-text">
+                                Be specific about colors, mood, setting, and style to get the best results.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="imageStyle" class="form-label">Art Style</label>
+                            <select class="form-select" id="imageStyle" name="style">
+                                <option value="realistic">Realistic</option>
+                                <option value="anime">Anime</option>
+                                <option value="digital-art">Digital Art</option>
+                                <option value="oil-painting">Oil Painting</option>
+                                <option value="watercolor">Watercolor</option>
+                                <option value="sketch">Sketch</option>
+                                <option value="cyberpunk">Cyberpunk</option>
+                                <option value="fantasy">Fantasy</option>
+                            </select>
+                        </div>
+                    </form>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <div id="imagePreview" class="mb-3" style="display: none;">
+                                        <img id="generatedImage" class="img-fluid rounded" alt="Generated Image">
+                                    </div>
+                                    <div id="imagePlaceholder" class="text-center py-5">
+                                        <i class="fas fa-image fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">Image will appear here</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button class="btn btn-primary btn-lg" id="generateImageBtn">
+                            <i class="fas fa-magic me-2"></i>
+                            Generate Image
+                        </button>
+                        <button class="btn btn-outline-secondary" id="retryImageBtn" style="display: none;">
+                            <i class="fas fa-redo me-2"></i>
+                            Retry
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Video Creation -->
+                <div id="step2" class="step-content" style="display: none;">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-film fa-3x text-success mb-3"></i>
+                        <h4>Step 2: Create Video</h4>
+                        <p class="text-muted">Combine your music with the generated image</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Selected Music Track</h6>
+                                </div>
+                                <div class="card-body">
+                                    <h6 id="selectedTrackTitle">Track Title</h6>
+                                    <p class="text-muted mb-2" id="selectedTrackGenre">Genre • Mood</p>
+                                    <audio id="trackPreview" controls class="w-100">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Generated Image</h6>
+                                </div>
+                                <div class="card-body text-center">
+                                    <img id="videoImagePreview" class="img-fluid rounded mb-3" alt="Video Image">
+                                    <p class="text-muted small">This image will be used as the visual for your video</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="videoCreationForm">
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="videoDuration" class="form-label">Video Duration</label>
+                                    <select class="form-select" id="videoDuration" name="duration">
+                                        <option value="30">30 seconds</option>
+                                        <option value="60" selected>60 seconds</option>
+                                        <option value="90">90 seconds</option>
+                                        <option value="120">2 minutes</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="videoStyle" class="form-label">Video Style</label>
+                                    <select class="form-select" id="videoStyle" name="style">
+                                        <option value="static">Static Image</option>
+                                        <option value="zoom">Slow Zoom</option>
+                                        <option value="pan">Pan Effect</option>
+                                        <option value="kinetic">Kinetic Typography</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="text-center">
+                        <button class="btn btn-success btn-lg" id="createVideoBtn">
+                            <i class="fas fa-play me-2"></i>
+                            Create Video
+                        </button>
+                        <button class="btn btn-outline-secondary" id="retryVideoBtn" style="display: none;">
+                            <i class="fas fa-redo me-2"></i>
+                            Retry
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Success -->
+                <div id="step3" class="step-content" style="display: none;">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                        <h4>Video Created Successfully!</h4>
+                        <p class="text-muted">Your music video is ready for upload</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8 mx-auto">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <video id="finalVideoPreview" controls class="w-100 mb-3">
+                                        Your browser does not support the video element.
+                                    </video>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <h6 id="finalVideoTitle">Video Title</h6>
+                                            <p class="text-muted mb-0" id="finalVideoDuration">Duration: 0:00</p>
+                                        </div>
+                                        <div class="col-6">
+                                            <p class="text-muted mb-1">Created</p>
+                                            <p class="mb-0" id="finalVideoCreated">Just now</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button class="btn btn-success btn-lg me-2" id="uploadToYoutubeBtn">
+                            <i class="fab fa-youtube me-2"></i>
+                            Upload to YouTube
+                        </button>
+                        <button class="btn btn-outline-primary" id="viewInGalleryBtn">
+                            <i class="fas fa-eye me-2"></i>
+                            View in Gallery
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <div id="modalActionButtons">
+                    <button class="btn btn-outline-primary" id="backBtn" style="display: none;">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back
+                    </button>
+                    <button class="btn btn-primary" id="nextBtn" style="display: none;">
+                        Next
+                        <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

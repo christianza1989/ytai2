@@ -1,0 +1,288 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Dashboard - AI Music Empire{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Dashboard</li>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="mb-0">
+                    <i class="fas fa-tachometer-alt me-3"></i>
+                    Mission Control Center
+                </h1>
+                <div class="d-flex align-items-center gap-3">
+                    <small class="text-muted">
+                        <i class="fas fa-clock me-1"></i>
+                        Last updated: <span id="lastRefreshTime">Loading...</span>
+                    </small>
+                    <div class="system-status">
+                        <span class="badge" id="systemStatus">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <p class="text-muted mt-2">Real-time overview of your AI Music Empire operations</p>
+        </div>
+    </div>
+
+    <!-- Project Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-video fa-2x text-primary mb-2"></i>
+                    <h3 class="text-primary" id="totalVideosCount">0</h3>
+                    <p class="text-muted mb-0">Total Videos</p>
+                    <small class="text-success" id="videosTodayCount">+0 today</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fab fa-youtube fa-2x text-danger mb-2"></i>
+                    <h3 class="text-danger" id="totalChannelsCount">0</h3>
+                    <p class="text-muted mb-0">Total Channels</p>
+                    <small class="text-info" id="activeChannelsCount">0 active</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-music fa-2x text-success mb-2"></i>
+                    <h3 class="text-success" id="availableTracksCount">0</h3>
+                    <p class="text-muted mb-0">Available Tracks</p>
+                    <small class="text-muted" id="totalQueueDuration">0:00</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-dollar-sign fa-2x text-warning mb-2"></i>
+                    <h3 class="text-warning" id="totalRevenue">$0</h3>
+                    <p class="text-muted mb-0">Monthly Revenue</p>
+                    <div class="progress mt-2" style="height: 4px;">
+                        <div class="progress-bar" id="revenueProgressBar" style="width: 0%"></div>
+                    </div>
+                    <small class="text-muted mt-1" id="revenueProgressText">0% of target</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Automation & Performance -->
+    <div class="row mb-4">
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-robot me-2"></i>
+                        Automation Performance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="border-end">
+                                <h4 class="text-primary mb-1" id="activeChannelsCount">0</h4>
+                                <small class="text-muted">Active Channels</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="border-end">
+                                <h4 class="text-info mb-1" id="automationRuns24h">0</h4>
+                                <small class="text-muted">Runs (24h)</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="border-end">
+                                <h4 class="text-warning mb-1" id="runningTasksCount">0</h4>
+                                <small class="text-muted">Running Tasks</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <h4 class="text-success mb-1" id="automationSuccessRate">0%</h4>
+                            <small class="text-muted">Success Rate</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-heartbeat me-2"></i>
+                        System Health
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-database me-2"></i>Database</span>
+                            <span class="badge" id="databaseStatus">Loading...</span>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-tasks me-2"></i>Celery</span>
+                            <span class="badge" id="celeryStatus">Loading...</span>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-cloud me-2"></i>API Services</span>
+                            <span class="badge" id="apiServicesStatus">Loading...</span>
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-hdd me-2"></i>Storage</span>
+                            <span class="badge" id="storageStatus">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="row">
+        <!-- Recent Activity -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>
+                        Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush" id="recentActivityList">
+                        <li class="list-group-item text-center py-4">
+                            <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                            Loading recent activity...
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Performance -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success" id="quickGenerateBtn">
+                            <i class="fas fa-plus me-2"></i>
+                            Generate Music
+                        </button>
+                        <button class="btn btn-outline-primary" id="viewGalleryBtn">
+                            <i class="fas fa-music me-2"></i>
+                            Music Gallery
+                        </button>
+                        <button class="btn btn-outline-danger" id="automationControlBtn">
+                            <i class="fas fa-robot me-2"></i>
+                            Control Center
+                        </button>
+                        <button class="btn btn-outline-info" id="viewChannelsBtn">
+                            <i class="fab fa-youtube me-2"></i>
+                            Manage Channels
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Performance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span>Overall Success Rate</span>
+                            <strong id="overallSuccessRate">0%</strong>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-success" id="successRateBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Avg Generation Time</span>
+                            <strong id="avgGenerationTime">0s</strong>
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Queue Efficiency</span>
+                            <strong class="text-success">High</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Info -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        System Info
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="small">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Version:</span>
+                            <span class="badge bg-primary">v2.0</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Python:</span>
+                            <span>3.10+</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Flask:</span>
+                            <span>2.3+</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Celery:</span>
+                            <span>5.3+</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Status:</span>
+                            <span class="badge bg-success" id="systemStatusBadge">Online</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Display (hidden by default) -->
+    <div id="dashboardError" class="alert alert-danger mt-3" style="display: none;">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span id="dashboardErrorMessage"></span>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

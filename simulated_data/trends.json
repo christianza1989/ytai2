@@ -1,0 +1,90 @@
+[
+  {
+    "id": "tiktok-trend-1",
+    "topic": "Vintage Funk Revival",
+    "platform": "TikTok",
+    "viral_score": 0.85,
+    "engagement_volume": 2500000,
+    "keywords": ["vintage funk", "70s music", "dance challenge", "groovy beats", "retro style"],
+    "category": "music",
+    "region": "global",
+    "language": "en"
+  },
+  {
+    "id": "youtube-gaming-2",
+    "topic": "Cyberpunk 2077 Phantom Liberty OST",
+    "platform": "YouTube Gaming",
+    "viral_score": 0.92,
+    "engagement_volume": 1800000,
+    "keywords": ["cyberpunk ost", "phantom liberty music", "epic gaming music", "sci-fi soundtrack", "game audio"],
+    "category": "gaming",
+    "region": "global",
+    "language": "en"
+  },
+  {
+    "id": "tiktok-dance-3",
+    "topic": "Renegade Dance Challenge",
+    "platform": "TikTok",
+    "viral_score": 0.78,
+    "engagement_volume": 3200000,
+    "keywords": ["renegade dance", "viral challenge", "dance moves", "hip hop", "street dance"],
+    "category": "dance",
+    "region": "global",
+    "language": "en"
+  },
+  {
+    "id": "instagram-music-4",
+    "topic": "Lo-Fi Study Beats",
+    "platform": "Instagram",
+    "viral_score": 0.71,
+    "engagement_volume": 950000,
+    "keywords": ["lo-fi beats", "study music", "chill vibes", "focus music", "ambient sounds"],
+    "category": "music",
+    "region": "global",
+    "language": "en"
+  },
+  {
+    "id": "youtube-trend-5",
+    "topic": "ASMR Music Production",
+    "platform": "YouTube",
+    "viral_score": 0.88,
+    "engagement_volume": 1400000,
+    "keywords": ["asmr music", "relaxing production", "studio sounds", "music making", "creative process"],
+    "category": "music",
+    "region": "global",
+    "language": "en"
+  },
+  {
+    "id": "tiktok-viral-6",
+    "topic": "Wholesome Pet Music Videos",
+    "platform": "TikTok",
+    "viral_score": 0.94,
+    "engagement_volume": 4100000,
+    "keywords": ["pet music", "cute animals", "wholesome content", "animal videos", "feel good music"],
+    "category": "viral",
+    "region": "global",
+    "language": "en"
+  },
+  {
+    "id": "spotify-trend-7",
+    "topic": "Indie Folk Revival",
+    "platform": "Spotify",
+    "viral_score": 0.76,
+    "engagement_volume": 780000,
+    "keywords": ["indie folk", "acoustic music", "singer songwriter", "folk revival", "indie music"],
+    "category": "music",
+    "region": "global",
+    "language": "en"
+  },
+  {
+    "id": "youtube-music-8",
+    "topic": "Electronic Dance Music Drops",
+    "platform": "YouTube Music",
+    "viral_score": 0.83,
+    "engagement_volume": 2100000,
+    "keywords": ["edm drops", "electronic music", "dance beats", "club music", "electronic production"],
+    "category": "music",
+    "region": "global",
+    "language": "en"
+  }
+]

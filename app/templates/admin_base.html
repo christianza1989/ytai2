@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Music Empire - Admin{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-dark text-light">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <!-- Logo -->
+                    <div class="px-3 py-4">
+                        <h5 class="text-primary mb-0">
+                            <i class="fas fa-crown me-2"></i>
+                            AI Music Empire
+                        </h5>
+                        <small class="text-muted">v2.0</small>
+                    </div>
+
+                    <!-- Navigation Menu -->
+                    <ul class="nav flex-column px-3">
+
+                        <!-- 24/7 AUTOMATION -->
+                        <li class="nav-item">
+                            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                                <span>24/7 AUTOMATION</span>
+                            </h6>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-play-circle me-2"></i>
+                                24/7 Control Center
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/youtube-channels">
+                                <i class="fab fa-youtube me-2"></i>
+                                YouTube Channels Manager
+                            </a>
+                        </li>
+
+                        <!-- CONTENT CREATION -->
+                        <li class="nav-item">
+                            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                                <span>CONTENT CREATION</span>
+                            </h6>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-plus-circle me-2"></i>
+                                Channel Generator
+                                <small class="text-warning ms-2">Coming Soon</small>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/music-generator">
+                                <i class="fas fa-music me-2"></i>
+                                Music Generator
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/music-gallery">
+                                <i class="fas fa-list me-2"></i>
+                                Music Gallery
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/gallery">
+                                <i class="fas fa-video me-2"></i>
+                                Video Gallery
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-layer-group me-2"></i>
+                                Batch Operations
+                                <small class="text-warning ms-2">Coming Soon</small>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-project-diagram me-2"></i>
+                                Projects Manager
+                                <small class="text-warning ms-2">Coming Soon</small>
+                            </a>
+                        </li>
+
+                        <!-- AI EMPIRES -->
+                        <li class="nav-item">
+                            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                                <span>AI EMPIRES</span>
+                            </h6>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fab fa-youtube me-2"></i>
+                                YouTube Empire
+                                <small class="text-warning ms-2">Coming Soon</small>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-microphone me-2"></i>
+                                Voice Empire
+                                <small class="text-warning ms-2">Coming Soon</small>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-fire me-2"></i>
+                                Trending Hijacker
+                                <small class="text-warning ms-2">Coming Soon</small>
+                            </a>
+                        </li>
+
+                        <!-- ANALYTICS -->
+                        <li class="nav-item">
+                            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                                <span>ANALYTICS</span>
+                            </h6>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Analytics Dashboard
+                                <small class="text-warning ms-2">Coming Soon</small>
+                            </a>
+                        </li>
+
+                        <!-- CONFIGURATION -->
+                        <li class="nav-item">
+                            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                                <span>CONFIGURATION</span>
+                            </h6>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-cog me-2"></i>
+                                API Configuration
+                                <small class="text-warning ms-2">Coming Soon</small>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-sliders-h me-2"></i>
+                                Legacy Settings
+                                <small class="text-warning ms-2">Coming Soon</small>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-palette me-2"></i>
+                                System Themes
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Bottom Section -->
+                    <div class="px-3 mt-4">
+                        <!-- Theme Switcher -->
+                        <div class="d-flex align-items-center mb-3">
+                            <small class="text-muted me-2">Theme:</small>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-secondary active" onclick="setTheme('dark')">
+                                    <i class="fas fa-moon"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="setTheme('light')">
+                                    <i class="fas fa-sun"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="setTheme('ai')">
+                                    <i class="fas fa-robot"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- System Status -->
+                        <div class="card bg-secondary text-dark">
+                            <div class="card-body p-2">
+                                <small class="text-muted d-block">System Status</small>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-success">45.1</span>
+                                    <span class="badge bg-info">7 Channels</span>
+                                    <span class="badge bg-warning">2 Running</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <!-- Top Navbar -->
+                <nav class="navbar navbar-expand-lg navbar-dark bg-secondary mb-4">
+                    <div class="container-fluid">
+                        <!-- Mobile menu toggle -->
+                        <button class="navbar-toggler d-md-none" type="button" onclick="toggleSidebar()">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+
+                        <!-- Breadcrumb -->
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0">
+                                <li class="breadcrumb-item">
+                                    <a href="/" class="text-decoration-none">
+                                        <i class="fas fa-home me-1"></i>Home
+                                    </a>
+                                </li>
+                                {% block breadcrumb %}{% endblock %}
+                            </ol>
+                        </nav>
+
+                        <!-- Live Status -->
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-success me-2">
+                                <i class="fas fa-circle me-1"></i>Live
+                            </span>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user me-1"></i>Admin
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Profile</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Page Content -->
+                <div class="content-wrapper">
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

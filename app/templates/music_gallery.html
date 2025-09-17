@@ -1,0 +1,1899 @@
+{% extends "admin_base.html" %}
+
+{% block title %}🎵 Music Gallery - Generated Tracks{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="/music-generator" class="text-decoration-none">
+        <i class="fas fa-music me-1"></i>Music Generator
+    </a>
+</li>
+<li class="breadcrumb-item active" aria-current="page">
+    <i class="fas fa-list me-1"></i>Music Gallery
+</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Music Gallery Styles */
+.music-gallery-container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.track-card {
+    transition: all 0.3s ease;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.track-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+}
+
+.track-card .card {
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #ffffff, #f8f9fa);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.track-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px;
+    margin: -1rem -1rem 1rem -1rem;
+    border-radius: 16px 16px 0 0;
+}
+
+.advanced-player {
+    background: #f8f9ff;
+    border: 1px solid #e1e8ed;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+.waveform-container {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #e9ecef;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.player-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.play-button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.play-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.volume-slider {
+    width: 80px;
+}
+
+.time-display {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #666;
+    min-width: 80px;
+}
+
+.track-info {
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.action-btn {
+    border-radius: 20px;
+    font-size: 12px;
+    padding: 6px 12px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-download {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.btn-video {
+    background: linear-gradient(135deg, #dc3545, #fd7e14);
+    color: white;
+}
+
+.btn-extend {
+    background: linear-gradient(135deg, #6f42c1, #e83e8c);
+    color: white;
+}
+
+.btn-share {
+    background: linear-gradient(135deg, #17a2b8, #6610f2);
+    color: white;
+}
+
+.action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #667eea;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #667eea;
+    display: block;
+}
+
+.stat-label {
+    color: #666;
+    font-size: 0.9rem;
+    margin-top: 5px;
+}
+
+.filter-section {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-box .fas {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+}
+
+.search-box input {
+    padding-left: 45px;
+    border-radius: 25px;
+    border: 1px solid #e1e8ed;
+}
+
+.genre-badge {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin: 2px;
+}
+
+.model-badge {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    .player-controls {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .action-buttons {
+        justify-content: center;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.modal-video-preview {
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+.creation-progress {
+    display: none;
+    margin-top: 15px;
+}
+
+.progress-bar-animated {
+    animation: progress-bar-stripes 1s linear infinite;
+}
+
+@keyframes progress-bar-stripes {
+    0% {
+        background-position: 1rem 0;
+    }
+    100% {
+        background-position: 0 0;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="music-gallery-container">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-music text-primary me-2"></i>
+                Music Gallery
+                <span class="badge bg-success ms-2" id="trackCount">0 Tracks</span>
+            </h1>
+            <p class="text-muted">Browse, play, and manage your AI-generated music collection</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="btn-group">
+                <a href="{{ url_for('music_generator') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>
+                    Create New Track
+                </a>
+                <button class="btn btn-outline-secondary" onclick="refreshGallery()">
+                    <i class="fas fa-sync-alt me-1"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+            <span class="stat-number" id="totalTracks">0</span>
+            <div class="stat-label">Total Tracks</div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number" id="totalDuration">0:00</span>
+            <div class="stat-label">Total Duration</div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number" id="todayTracks">0</span>
+            <div class="stat-label">Created Today</div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number" id="uniqueGenres">0</span>
+            <div class="stat-label">Unique Genres</div>
+        </div>
+    </div>
+
+    <!-- Filter and Search -->
+    <div class="filter-section">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="form-control" id="searchTracks" placeholder="Search tracks, genres, or prompts...">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" id="filterGenre">
+                    <option value="">All Genres</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" id="filterModel">
+                    <option value="">All Models</option>
+                    <option value="V4_5">V4.5</option>
+                    <option value="V4">V4</option>
+                    <option value="V3_5">V3.5</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" id="filterType">
+                    <option value="">All Types</option>
+                    <option value="vocal">Vocal</option>
+                    <option value="instrumental">Instrumental</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" id="sortBy">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="title">By Title</option>
+                    <option value="duration">By Duration</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Music Gallery Grid -->
+    <div class="row" id="musicGallery">
+        <!-- Tracks will be loaded here -->
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3">Loading your music gallery...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="text-center py-5" style="display: none;">
+        <i class="fas fa-music fa-3x text-muted mb-3"></i>
+        <h5>No tracks found</h5>
+        <p class="text-muted">Create your first AI-generated music track to get started.</p>
+        <a href="{{ url_for('music_generator') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i>
+            Create Your First Track
+        </a>
+    </div>
+</div>
+
+<!-- Video Creation Modal -->
+<div class="modal fade" id="videoCreationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-video me-2"></i>
+                    Create Video
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="videoCreationContent">
+                    <!-- Content will be populated dynamically -->
+                </div>
+
+                <div class="creation-progress" id="videoProgress">
+                    <h6>Creating Video...</h6>
+                    <div class="progress mb-3">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated"
+                             role="progressbar" style="width: 0%" id="videoProgressBar"></div>
+                    </div>
+                    <p class="text-muted" id="videoStatus">Starting video creation...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-outline-secondary" id="prevStep" onclick="previousStep()" style="display: none;">
+                    <i class="fas fa-arrow-left me-1"></i>Previous
+                </button>
+                <button type="button" class="btn btn-primary" id="nextStep" onclick="nextStep()">
+                    <i class="fas fa-arrow-right me-1"></i>Next Step
+                </button>
+                <button type="button" class="btn btn-success" id="createVideoBtn" onclick="startVideoCreation()" style="display: none;">
+                    <i class="fas fa-video me-1"></i>Create Video
+                </button>
+                <button type="button" class="btn btn-danger" id="uploadVideoBtn" onclick="uploadToYouTube()" style="display: none;">
+                    <i class="fab fa-youtube me-1"></i>Upload to YouTube
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Track Details Modal -->
+<div class="modal fade" id="trackDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Track Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="trackDetailsContent">
+                <!-- Content will be populated dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Music Gallery JavaScript
+let allTracks = [];
+let currentPlayingAudio = null;
+let currentTrackForVideo = null;
+
+// Audio context for visualizations
+let audioContext = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadMusicGallery();
+    setupFilters();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    // Initialize audio context on first user interaction
+    document.addEventListener('click', initializeAudioContext, { once: true });
+
+    // Auto-refresh disabled to prevent interrupting audio playback
+    // setInterval(loadMusicGallery, 30000);
+}
+
+function initializeAudioContext() {
+    try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (error) {
+        console.log('Web Audio API not supported:', error);
+    }
+}
+
+function loadMusicGallery() {
+    showLoadingState();
+
+    // Load persistent music gallery data
+    fetch('/api/music/gallery', { credentials: 'same-origin' })
+    .then(response => {
+        console.log('🌐 Gallery API response status:', response.status);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('🎵 Gallery API data:', data);
+        if (data.success) {
+            const tracks = data.tracks || [];
+            const completedTracks = [];
+
+            // Convert persistent gallery format to display format
+            tracks.forEach((track, index) => {
+                const trackObj = {
+                    id: track.id || `track_${index}`,
+                    title: track.title || 'Untitled Track',
+                    audioUrl: track.audio_url,
+                    imageUrl: track.image_url || track.video_url,
+                    videoUrl: track.video_url || track.image_url,
+                    duration: track.duration || 'Unknown',
+                    model: track.model_used || 'Unknown',  // Added for renderTracks
+                    modelUsed: track.model_used || 'Unknown',
+                    genre: track.style || 'Electronic',  // Added for renderTracks
+                    mood: 'Unknown',  // Added for renderTracks
+                    sunoClipId: track.suno_clip_id,
+                    tags: track.tags || '',
+                    style: track.style || '',
+                    promptUsed: track.prompt_used || '',
+                    isInstrumental: track.is_instrumental || false,
+                    createdAt: track.created_at,
+                    metadata: track.generation_metadata || {}
+                };
+
+                // Only add tracks with valid audio URLs
+                if (trackObj.audioUrl) {
+                    completedTracks.push(trackObj);
+                }
+            });
+
+            // Sort by creation date (newest first)
+            completedTracks.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            allTracks = completedTracks;
+
+            // Update statistics from server data or calculate from tracks
+            if (data.statistics) {
+                updateStatisticsFromServer(data.statistics);
+            } else {
+                updateStatistics();
+            }
+
+            renderTracks(allTracks);
+            hideLoadingState();
+
+            if (completedTracks.length === 0) {
+                showEmptyState();
+            }
+        } else {
+            throw new Error(data.error || 'Failed to load gallery');
+        }
+    })
+    .catch(error => {
+        console.error('Error loading gallery:', error);
+        console.log('🔄 Falling back to demo data...');
+
+        // Fallback to demo data if API fails
+        const demoTracks = [
+            {
+                id: 'demo_1',
+                title: 'Electronic Dreams',
+                audioUrl: 'https://example.com/electronic_dreams.mp3',
+                imageUrl: 'https://example.com/electronic_dreams.jpg',
+                videoUrl: 'https://example.com/electronic_dreams.jpg',
+                duration: '4:15',
+                model: 'V4_5',
+                modelUsed: 'V4_5',
+                genre: 'Electronic',
+                mood: 'Dreamy',
+                sunoClipId: 'demo-1',
+                tags: 'electronic, ambient, dreamy',
+                style: 'Electronic - Ambient',
+                promptUsed: 'Dreamy electronic ambient music',
+                isInstrumental: true,
+                createdAt: '2025-09-16T06:15:00.000000',
+                metadata: {}
+            },
+            {
+                id: 'demo_2',
+                title: 'Jazz Fusion Nights',
+                audioUrl: 'https://example.com/jazz_fusion.mp3',
+                imageUrl: 'https://example.com/jazz_fusion.jpg',
+                videoUrl: 'https://example.com/jazz_fusion.jpg',
+                duration: '5:28',
+                model: 'V4',
+                modelUsed: 'V4',
+                genre: 'Jazz',
+                mood: 'Smooth',
+                sunoClipId: 'demo-2',
+                tags: 'jazz, fusion, smooth',
+                style: 'Jazz - Fusion',
+                promptUsed: 'Smooth jazz fusion with electric guitar',
+                isInstrumental: false,
+                createdAt: '2025-09-16T06:10:00.000000',
+                metadata: {}
+            },
+            {
+                id: 'demo_3',
+                title: 'Starlight Pulse',
+                audioUrl: 'https://example.com/starlight_pulse.mp3',
+                imageUrl: 'https://example.com/starlight_pulse.jpg',
+                videoUrl: 'https://example.com/starlight_pulse.jpg',
+                duration: '3:58',
+                model: 'V4_5PLUS',
+                modelUsed: 'V4_5PLUS',
+                genre: 'Synthwave',
+                mood: 'Atmospheric',
+                sunoClipId: 'demo-3',
+                tags: 'electronic, synthwave, melodic',
+                style: 'Electronic - Synthwave',
+                promptUsed: 'Melodic synthwave with starlight atmosphere',
+                isInstrumental: true,
+                createdAt: '2025-09-16T06:05:00.000000',
+                metadata: {}
+            }
+        ];
+
+        // Sort by creation date (newest first)
+        demoTracks.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+        allTracks = demoTracks;
+        console.log('📊 Using demo tracks:', demoTracks.length);
+
+        // Update statistics
+        updateStatistics();
+
+        renderTracks(allTracks);
+        hideLoadingState();
+    });
+}
+
+function createTrackObject(task, result, trackIndex = 0) {
+    const baseTitle = result.title || task.data?.prompt || 'Generated Track';
+    const trackTitle = trackIndex > 0 ? `${baseTitle} (Version ${trackIndex + 1})` : baseTitle;
+
+    return {
+        id: `${task.task_id || task.id}_${trackIndex}`,
+        taskId: task.task_id || task.id,
+        title: trackTitle,
+        audioUrl: result.audio_url || result.streamAudioUrl,
+        videoUrl: result.video_url,
+        imageUrl: result.image_url,
+        duration: result.duration || 'Unknown',
+        model: result.model_used || result.model_name || task.data?.suno_model || 'V4',
+        genre: extractGenre(result, task),
+        mood: result.mood || task.data?.mood || 'Unknown',
+        createdAt: result.generation_time || task.created_at,
+        isInstrumental: result.is_instrumental || task.data?.instrumental || false,
+        promptUsed: result.prompt_used || task.data?.prompt || 'No prompt available',
+        tags: result.tags || '',
+        clipId: result.suno_clip_id || result.clip_id,
+        metadata: {
+            ...result.metadata,
+            trackNumber: trackIndex + 1,
+            totalTracks: task.result?.tracks?.length || 1,
+            generationType: task.data?.mode || 'simple'
+        }
+    };
+}
+
+function extractGenre(result, task) {
+    // Try multiple sources for genre information
+    if (result.metadata?.genre_category) return result.metadata.genre_category;
+    if (result.genre) return result.genre;
+    if (task.data?.genre) return task.data.genre;
+
+    // Extract from tags or style
+    const tags = (result.tags || '').toLowerCase();
+    const style = (result.style || task.data?.style || '').toLowerCase();
+    const text = `${tags} ${style}`;
+
+    const genres = ['pop', 'rock', 'electronic', 'jazz', 'classical', 'hip-hop', 'country', 'folk', 'blues', 'reggae', 'metal', 'punk', 'ambient', 'lofi'];
+
+    for (const genre of genres) {
+        if (text.includes(genre)) {
+            return genre.charAt(0).toUpperCase() + genre.slice(1);
+        }
+    }
+
+    return 'Unknown';
+}
+
+function updateStatistics() {
+    const totalTracks = allTracks.length;
+    const totalSeconds = allTracks.reduce((sum, track) => {
+        const duration = parseDuration(track.duration);
+        return sum + duration;
+    }, 0);
+
+    const totalDuration = formatDuration(totalSeconds);
+
+    const today = new Date().toDateString();
+    const todayTracks = allTracks.filter(track =>
+        new Date(track.createdAt).toDateString() === today
+    ).length;
+
+    const uniqueGenres = [...new Set(allTracks.map(track => track.genre))].length;
+
+    document.getElementById('totalTracks').textContent = totalTracks;
+    document.getElementById('totalDuration').textContent = totalDuration;
+    document.getElementById('todayTracks').textContent = todayTracks;
+    document.getElementById('uniqueGenres').textContent = uniqueGenres;
+    document.getElementById('trackCount').textContent = `${totalTracks} Track${totalTracks !== 1 ? 's' : ''}`;
+
+    // Update genre filter options
+    const genreSelect = document.getElementById('filterGenre');
+    const currentGenres = [...new Set(allTracks.map(track => track.genre))].sort();
+
+    genreSelect.innerHTML = '<option value="">All Genres</option>';
+    currentGenres.forEach(genre => {
+        const option = document.createElement('option');
+        option.value = genre;
+        option.textContent = genre;
+        genreSelect.appendChild(option);
+    });
+}
+
+function updateStatisticsFromServer(serverStats) {
+    // Use server-calculated statistics for better performance
+    document.getElementById('totalTracks').textContent = serverStats.total_tracks || 0;
+    document.getElementById('totalDuration').textContent = formatDuration(serverStats.total_duration || 0);
+    document.getElementById('todayTracks').textContent = serverStats.recent_tracks || 0;
+    document.getElementById('uniqueGenres').textContent = serverStats.total_models || 0; // Using models as genre proxy
+    document.getElementById('trackCount').textContent = `${serverStats.total_tracks || 0} Track${(serverStats.total_tracks || 0) !== 1 ? 's' : ''}`;
+
+    // Still update genre filter from tracks data
+    const genreSelect = document.getElementById('filterGenre');
+    const currentGenres = [...new Set(allTracks.map(track => track.style || track.genre))].filter(Boolean).sort();
+
+    genreSelect.innerHTML = '<option value="">All Genres</option>';
+    currentGenres.forEach(genre => {
+        const option = document.createElement('option');
+        option.value = genre;
+        option.textContent = genre;
+        genreSelect.appendChild(option);
+    });
+}
+
+function parseDuration(durationStr) {
+    if (!durationStr || durationStr === 'Unknown') return 0;
+
+    const parts = durationStr.split(':');
+    if (parts.length === 2) {
+        return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+    } else if (parts.length === 1 && !isNaN(durationStr)) {
+        return parseInt(durationStr);
+    }
+    return 0;
+}
+
+function formatDuration(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+}
+
+function renderTracks(tracks) {
+    const gallery = document.getElementById('musicGallery');
+
+    if (tracks.length === 0) {
+        showEmptyState();
+        return;
+    }
+
+    hideEmptyState();
+
+    gallery.innerHTML = tracks.map(track => createAdvancedTrackCard(track)).join('');
+
+    // Initialize audio players after rendering
+    initializeAudioPlayers();
+}
+
+function createAdvancedTrackCard(track) {
+    const createdDate = new Date(track.createdAt).toLocaleDateString();
+    const modelBadge = getModelBadge(track.model);
+    const genreBadge = `<span class="genre-badge">${track.genre}</span>`;
+
+    return `
+        <div class="col-xl-4 col-lg-6 col-md-6 mb-4 track-card" data-genre="${track.genre}" data-model="${track.model}" data-type="${track.isInstrumental ? 'instrumental' : 'vocal'}">
+            <div class="card h-100">
+                <div class="track-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 text-white">${track.title}</h6>
+                        ${modelBadge}
+                    </div>
+                    <small class="text-white-50">
+                        <i class="fas fa-calendar me-1"></i>${createdDate} •
+                        <i class="fas fa-clock me-1"></i>${track.duration}
+                    </small>
+                </div>
+
+                <div class="card-body">
+                    <div class="track-info">
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            ${genreBadge}
+                            <span class="badge ${track.isInstrumental ? 'bg-info' : 'bg-success'}">${track.isInstrumental ? 'Instrumental' : 'Vocal'}</span>
+                            ${track.mood !== 'Unknown' ? `<span class="badge bg-secondary">${track.mood}</span>` : ''}
+                        </div>
+                        <p class="small text-muted mb-1 track-prompt" title="${track.promptUsed}">
+                            ${track.promptUsed.length > 60 ? track.promptUsed.substring(0, 60) + '...' : track.promptUsed}
+                        </p>
+                    </div>
+
+                    ${track.audioUrl ? `
+                    <div class="advanced-player">
+                        <div class="waveform-container">
+                            <audio preload="metadata" data-track-id="${track.id}" onloadedmetadata="updateAudioInfo(this)">
+                                <source src="${track.audioUrl}" type="audio/mpeg">
+                                Your browser does not support audio playback.
+                            </audio>
+                            <div class="audio-placeholder">
+                                <i class="fas fa-music text-muted"></i>
+                                <span class="ms-2 text-muted">Click to load audio</span>
+                            </div>
+                        </div>
+
+                        <div class="player-controls">
+                            <button class="play-button" onclick="togglePlayPause('${track.id}')">
+                                <i class="fas fa-play"></i>
+                            </button>
+
+                            <div class="time-display">
+                                <span id="currentTime-${track.id}">0:00</span> /
+                                <span id="totalTime-${track.id}">${track.duration}</span>
+                            </div>
+
+                            <input type="range" class="form-range volume-slider" min="0" max="100" value="80"
+                                   onchange="setVolume('${track.id}', this.value)" title="Volume">
+
+                            <button class="btn btn-sm btn-outline-secondary" onclick="showEqualizer('${track.id}')" title="Equalizer">
+                                <i class="fas fa-sliders-h"></i>
+                            </button>
+                        </div>
+                    </div>
+                    ` : '<div class="alert alert-warning small mb-3">Audio not available</div>'}
+
+                    <div class="action-buttons">
+                        ${track.audioUrl ? `
+                        <button class="action-btn btn-download" onclick="downloadTrack('${track.audioUrl}', '${track.title}')">
+                            <i class="fas fa-download me-1"></i>Download Audio
+                        </button>
+                        ` : ''}
+
+                        ${track.audioUrl ? `
+                        <button class="action-btn btn-video" onclick="handleGenerateVideoClick('${track.id}')">
+                            <i class="fas fa-video me-1"></i>Create Video
+                        </button>
+                        ` : ''}
+
+                        ${track.videoUrl ? `
+                        <a href="${track.videoUrl}" class="action-btn btn-video" download>
+                            <i class="fas fa-film me-1"></i>Download Video
+                        </a>
+                        ` : ''}
+
+                        <button class="action-btn btn-extend" onclick="extendTrack('${track.id}')">
+                            <i class="fas fa-plus me-1"></i>Extend
+                        </button>
+
+                        <button class="action-btn btn-share" onclick="showTrackDetails('${track.id}')">
+                            <i class="fas fa-info me-1"></i>Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function initializeAudioPlayers() {
+    // Add click handlers to load audio when first clicked
+    document.querySelectorAll('.waveform-container audio').forEach(audio => {
+        const placeholder = audio.nextElementSibling;
+
+        if (placeholder && placeholder.classList.contains('audio-placeholder')) {
+            placeholder.addEventListener('click', function() {
+                audio.load();
+                audio.style.display = 'block';
+                placeholder.style.display = 'none';
+            });
+        }
+
+        // Add time update listener
+        audio.addEventListener('timeupdate', function() {
+            updateTimeDisplay(audio.dataset.trackId, audio.currentTime, audio.duration);
+        });
+
+        // Add ended event listener
+        audio.addEventListener('ended', function() {
+            resetPlayButton(audio.dataset.trackId);
+        });
+    });
+}
+
+function togglePlayPause(trackId) {
+    const audio = document.querySelector(`audio[data-track-id="${trackId}"]`);
+    const playButton = document.querySelector(`.play-button[onclick="togglePlayPause('${trackId}')"] i`);
+
+    if (!audio) return;
+
+    // Stop any currently playing audio
+    if (currentPlayingAudio && currentPlayingAudio !== audio) {
+        currentPlayingAudio.pause();
+        resetPlayButton(currentPlayingAudio.dataset.trackId);
+    }
+
+    if (audio.paused) {
+        audio.play();
+        playButton.className = 'fas fa-pause';
+        currentPlayingAudio = audio;
+
+        // Load audio if not loaded
+        if (audio.style.display === 'none' || !audio.style.display) {
+            audio.style.display = 'block';
+            const placeholder = audio.nextElementSibling;
+            if (placeholder && placeholder.classList.contains('audio-placeholder')) {
+                placeholder.style.display = 'none';
+            }
+        }
+    } else {
+        audio.pause();
+        playButton.className = 'fas fa-play';
+        currentPlayingAudio = null;
+    }
+}
+
+function resetPlayButton(trackId) {
+    const playButton = document.querySelector(`.play-button[onclick="togglePlayPause('${trackId}')"] i`);
+    if (playButton) {
+        playButton.className = 'fas fa-play';
+    }
+    if (currentPlayingAudio && currentPlayingAudio.dataset.trackId === trackId) {
+        currentPlayingAudio = null;
+    }
+}
+
+function updateTimeDisplay(trackId, currentTime, duration) {
+    const currentTimeElement = document.getElementById(`currentTime-${trackId}`);
+    const totalTimeElement = document.getElementById(`totalTime-${trackId}`);
+
+    if (currentTimeElement && !isNaN(currentTime)) {
+        currentTimeElement.textContent = formatDuration(Math.floor(currentTime));
+    }
+
+    if (totalTimeElement && !isNaN(duration)) {
+        totalTimeElement.textContent = formatDuration(Math.floor(duration));
+    }
+}
+
+function setVolume(trackId, volume) {
+    const audio = document.querySelector(`audio[data-track-id="${trackId}"]`);
+    if (audio) {
+        audio.volume = volume / 100;
+    }
+}
+
+function updateAudioInfo(audioElement) {
+    const trackId = audioElement.dataset.trackId;
+    if (audioElement.duration && !isNaN(audioElement.duration)) {
+        const totalTimeElement = document.getElementById(`totalTime-${trackId}`);
+        if (totalTimeElement) {
+            totalTimeElement.textContent = formatDuration(Math.floor(audioElement.duration));
+        }
+    }
+}
+
+function downloadTrack(audioUrl, title) {
+    const a = document.createElement('a');
+    a.href = audioUrl;
+    a.download = `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.mp3`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+function showVideoCreation(trackId) {
+    const track = allTracks.find(t => t.id === trackId);
+    if (!track) return;
+
+    currentTrackForVideo = track;
+
+    const modal = new bootstrap.Modal(document.getElementById('videoCreationModal'));
+    const content = document.getElementById('videoCreationContent');
+
+    content.innerHTML = `
+        <div class="track-preview mb-4">
+            <h6>${track.title}</h6>
+            <p class="text-muted">${track.genre} • ${track.duration} • ${track.isInstrumental ? 'Instrumental' : 'Vocal'}</p>
+            ${track.audioUrl ? `
+            <audio controls class="w-100 mb-3" preload="metadata">
+                <source src="${track.audioUrl}" type="audio/mpeg">
+            </audio>
+            ` : ''}
+        </div>
+
+        <!-- Step 1: Generate Album Art -->
+        <div class="step-section mb-4" id="step1">
+            <h6 class="d-flex align-items-center">
+                <span class="badge bg-primary me-2">1</span>
+                Generate Album Art (16:9)
+            </h6>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label class="form-label">Album Art Style</label>
+                        <select class="form-select" id="albumArtStyle">
+                            <option value="modern">Modern Digital Art</option>
+                            <option value="abstract">Abstract Geometric</option>
+                            <option value="vintage">Vintage Retro</option>
+                            <option value="minimalist">Minimalist</option>
+                            <option value="cyberpunk">Cyberpunk</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Custom Prompt (Optional)</label>
+                        <textarea class="form-control" id="albumArtPrompt" rows="2"
+                                  placeholder="Custom description for album art..."></textarea>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div id="albumArtPreview" class="border rounded p-3 text-center bg-light">
+                        <i class="fas fa-image fa-2x text-muted mb-2"></i>
+                        <p class="mb-0 small text-muted">Album art will appear here</p>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-outline-primary" onclick="generateAlbumArt()">
+                <i class="fas fa-magic me-1"></i>Generate Album Art
+            </button>
+        </div>
+
+        <!-- Step 2: Generate Metadata -->
+        <div class="step-section mb-4" id="step2" style="display: none;">
+            <h6 class="d-flex align-items-center">
+                <span class="badge bg-info me-2">2</span>
+                Generate Video Metadata
+            </h6>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Target Audience</label>
+                        <select class="form-select" id="targetAudience">
+                            <option value="general">General Audience</option>
+                            <option value="students">Students & Study</option>
+                            <option value="relaxation">Relaxation & Sleep</option>
+                            <option value="workout">Fitness & Workout</option>
+                            <option value="gaming">Gaming & Focus</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Video Length Style</label>
+                        <select class="form-select" id="videoLengthStyle">
+                            <option value="short">Short & Sweet</option>
+                            <option value="medium">Medium Length</option>
+                            <option value="extended">Extended Loop</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div id="metadataPreview" class="border rounded p-3 bg-light">
+                        <h6>Generated Metadata:</h6>
+                        <p class="mb-1"><strong>Title:</strong> <span id="previewTitle">-</span></p>
+                        <p class="mb-1"><strong>Tags:</strong> <span id="previewTags">-</span></p>
+                        <p class="mb-0"><strong>Description:</strong> <span id="previewDescription">-</span></p>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-outline-info" onclick="generateMetadata()">
+                <i class="fas fa-robot me-1"></i>Generate Metadata with AI
+            </button>
+        </div>
+
+        <!-- Step 3: Video Settings -->
+        <div class="step-section mb-4" id="step3" style="display: none;">
+            <h6 class="d-flex align-items-center">
+                <span class="badge bg-success me-2">3</span>
+                Video Creation Settings
+            </h6>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Video Style</label>
+                        <select class="form-select" id="videoStyle">
+                            <option value="album-art">Static Album Art</option>
+                            <option value="visualizer">Audio Visualizer</option>
+                            <option value="slideshow">Image Slideshow</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Quality</label>
+                        <select class="form-select" id="videoQuality">
+                            <option value="720p">720p HD</option>
+                            <option value="1080p">1080p Full HD</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Upload Schedule</label>
+                        <select class="form-select" id="uploadSchedule">
+                            <option value="immediate">Upload Immediately</option>
+                            <option value="scheduled">Schedule for Later</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="scheduleTimeSection" style="display: none;">
+                        <label class="form-label">Schedule Time</label>
+                        <input type="datetime-local" class="form-control" id="scheduleTime">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: YouTube Channel Selection -->
+        <div class="step-section mb-4" id="step4" style="display: none;">
+            <h6 class="d-flex align-items-center">
+                <span class="badge bg-warning me-2">4</span>
+                Select YouTube Channel
+            </h6>
+            <div id="youtubeChannelsList">
+                <div class="text-center py-3">
+                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                    Loading YouTube channels...
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Initialize workflow
+    initializeVideoWorkflow();
+
+    modal.show();
+}
+
+function startVideoCreation() {
+    if (!currentTrackForVideo || !videoWorkflowData.albumArt) {
+        Swal.fire('Error', 'Please generate album art first', 'error');
+        return;
+    }
+
+    const style = document.getElementById('videoStyle').value;
+    const quality = document.getElementById('videoQuality').value;
+
+    // Show progress
+    document.getElementById('videoProgress').style.display = 'block';
+    document.getElementById('createVideoBtn').disabled = true;
+
+    const videoData = {
+        track_id: currentTrackForVideo.id,
+        audio_url: currentTrackForVideo.audioUrl,
+        image_url: videoWorkflowData.albumArt.image_url,
+        title: videoWorkflowData.metadata?.title || currentTrackForVideo.title,
+        style: style,
+        quality: quality,
+        description: videoWorkflowData.metadata?.description || '',
+        genre: currentTrackForVideo.genre,
+        is_instrumental: currentTrackForVideo.isInstrumental,
+        metadata: videoWorkflowData.metadata
+    };
+
+    fetch('/api/video/create', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify(videoData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            pollVideoCreation(data.task_id);
+        } else {
+            showVideoError(data.error || 'Failed to start video creation');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showVideoError('Network error occurred');
+    });
+}
+
+function pollVideoCreation(taskId) {
+    const pollInterval = setInterval(() => {
+        fetch(`/api/music/status/${taskId}`, { credentials: 'same-origin' })
+        .then(response => response.json())
+        .then(data => {
+            updateVideoProgress(data.progress || 0, data.current_step || 'Processing...');
+
+            if (data.status === 'completed') {
+                clearInterval(pollInterval);
+                showVideoComplete(data.result);
+            } else if (data.status === 'failed') {
+                clearInterval(pollInterval);
+                showVideoError(data.result?.error || 'Video creation failed');
+            }
+        })
+        .catch(error => {
+            console.error('Error polling video creation:', error);
+        });
+    }, 2000);
+}
+
+function updateVideoProgress(progress, status) {
+    document.getElementById('videoProgressBar').style.width = `${progress}%`;
+    document.getElementById('videoStatus').textContent = status;
+}
+
+function showVideoComplete(result) {
+    videoWorkflowData.video = result;
+
+    document.getElementById('videoProgress').innerHTML = `
+        <div class="alert alert-success">
+            <h6><i class="fas fa-check-circle me-2"></i>Video Created Successfully!</h6>
+            <p class="mb-2">Your video is ready for download or upload to YouTube.</p>
+            ${result.video_url ? `
+            <a href="${result.video_url}" class="btn btn-success btn-sm me-2" target="_blank">
+                <i class="fas fa-download me-1"></i>Download Video
+            </a>
+            ` : ''}
+            <button class="btn btn-primary btn-sm" onclick="nextStep()">
+                <i class="fas fa-arrow-right me-1"></i>Continue to YouTube Upload
+            </button>
+        </div>
+    `;
+
+    document.getElementById('createVideoBtn').disabled = false;
+}
+
+function showVideoError(error) {
+    document.getElementById('videoProgress').innerHTML = `
+        <div class="alert alert-danger">
+            <h6><i class="fas fa-exclamation-circle me-2"></i>Video Creation Failed</h6>
+            <p class="mb-0">${error}</p>
+        </div>
+    `;
+
+    document.getElementById('createVideoBtn').disabled = false;
+}
+
+// YouTube Upload Function
+function uploadToYouTube() {
+    const selectedChannelInput = document.querySelector('input[name="selectedChannel"]:checked');
+
+    if (!selectedChannelInput) {
+        Swal.fire('Error', 'Please select a YouTube channel', 'error');
+        return;
+    }
+
+    if (!videoWorkflowData.video || !videoWorkflowData.video.video_url) {
+        Swal.fire('Error', 'Please create a video first', 'error');
+        return;
+    }
+
+    const channelId = selectedChannelInput.value;
+    const selectedChannel = youtubeChannels.find(c => c.id == channelId);
+    const uploadSchedule = document.getElementById('uploadSchedule').value;
+    const scheduleTime = document.getElementById('scheduleTime').value;
+
+    // Show upload progress
+    document.getElementById('uploadVideoBtn').disabled = true;
+
+    // Prepare upload data
+    const uploadData = {
+        video_path: videoWorkflowData.video.video_url,
+        channel_id: channelId,
+        title: videoWorkflowData.metadata?.title || currentTrackForVideo.title,
+        description: videoWorkflowData.metadata?.description || '',
+        tags: videoWorkflowData.metadata?.tags || [],
+        privacy: 'public',
+        upload_immediately: uploadSchedule === 'immediate',
+        scheduled_time: uploadSchedule === 'scheduled' ? scheduleTime : null
+    };
+
+    // Show progress modal or update existing one
+    Swal.fire({
+        title: 'Uploading to YouTube',
+        html: `
+            <div class="progress mb-3">
+                <div class="progress-bar progress-bar-striped progress-bar-animated"
+                     role="progressbar" style="width: 0%" id="uploadProgressBar"></div>
+            </div>
+            <p id="uploadStatus">Starting upload...</p>
+        `,
+        allowOutsideClick: false,
+        showConfirmButton: false,
+        didOpen: () => {
+            // Start upload
+            fetch('/api/video/upload-youtube', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(uploadData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Poll for upload progress
+                    pollUploadProgress(data.task_id);
+                } else {
+                    Swal.fire('Upload Failed', data.error || 'Failed to start upload', 'error');
+                    document.getElementById('uploadVideoBtn').disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                Swal.fire('Error', 'Network error occurred', 'error');
+                document.getElementById('uploadVideoBtn').disabled = false;
+            });
+        }
+    });
+}
+
+function pollUploadProgress(taskId) {
+    const pollInterval = setInterval(() => {
+        fetch(`/api/music/status/${taskId}`, { credentials: 'same-origin' })
+        .then(response => response.json())
+        .then(data => {
+            const progressBar = document.getElementById('uploadProgressBar');
+            const statusText = document.getElementById('uploadStatus');
+
+            if (progressBar && statusText) {
+                progressBar.style.width = `${data.progress || 0}%`;
+                statusText.textContent = data.current_step || 'Processing...';
+            }
+
+            if (data.status === 'completed') {
+                clearInterval(pollInterval);
+                Swal.fire({
+                    title: 'Upload Successful!',
+                    html: `
+                        <p>Your video has been uploaded to YouTube successfully.</p>
+                        ${data.result?.youtube_url ? `
+                        <a href="${data.result.youtube_url}" class="btn btn-primary" target="_blank">
+                            <i class="fab fa-youtube me-1"></i>View on YouTube
+                        </a>
+                        ` : ''}
+                    `,
+                    icon: 'success'
+                });
+                document.getElementById('uploadVideoBtn').disabled = false;
+
+                // Refresh gallery to show updated data
+                setTimeout(() => {
+                    refreshGallery();
+                    // Close the video creation modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('videoCreationModal'));
+                    if (modal) {
+                        modal.hide();
+                    }
+                }, 2000);
+
+            } else if (data.status === 'failed') {
+                clearInterval(pollInterval);
+                Swal.fire('Upload Failed', data.result?.error || 'Upload failed', 'error');
+                document.getElementById('uploadVideoBtn').disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error polling upload progress:', error);
+        });
+    }, 2000);
+}
+
+function extendTrack(trackId) {
+    const track = allTracks.find(t => t.id === trackId);
+    if (!track) return;
+
+    // This would integrate with Suno's extend functionality
+    Swal.fire({
+        title: 'Extend Track',
+        text: `Extend "${track.title}" to create a longer version?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Extend It',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Call extend API
+            fetch('/api/music/extend', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    track_id: trackId,
+                    clip_id: track.clipId,
+                    audio_url: track.audioUrl
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire('Success!', 'Track extension started. Check back in a few minutes.', 'success');
+                } else {
+                    Swal.fire('Error', data.error || 'Failed to extend track', 'error');
+                }
+            })
+            .catch(error => {
+                Swal.fire('Error', 'Network error occurred', 'error');
+            });
+        }
+    });
+}
+
+function showTrackDetails(trackId) {
+    const track = allTracks.find(t => t.id === trackId);
+    if (!track) return;
+
+    const modal = new bootstrap.Modal(document.getElementById('trackDetailsModal'));
+    const content = document.getElementById('trackDetailsContent');
+
+    content.innerHTML = `
+        <div class="row">
+            <div class="col-md-8">
+                <h5>${track.title}</h5>
+                <div class="mb-3">
+                    <span class="badge bg-primary me-1">${track.model}</span>
+                    <span class="badge bg-info me-1">${track.genre}</span>
+                    <span class="badge ${track.isInstrumental ? 'bg-warning' : 'bg-success'}">${track.isInstrumental ? 'Instrumental' : 'Vocal'}</span>
+                </div>
+
+                <dl class="row">
+                    <dt class="col-sm-3">Duration:</dt>
+                    <dd class="col-sm-9">${track.duration}</dd>
+
+                    <dt class="col-sm-3">Created:</dt>
+                    <dd class="col-sm-9">${new Date(track.createdAt).toLocaleString()}</dd>
+
+                    <dt class="col-sm-3">Model:</dt>
+                    <dd class="col-sm-9">${track.model}</dd>
+
+                    <dt class="col-sm-3">Genre:</dt>
+                    <dd class="col-sm-9">${track.genre}</dd>
+
+                    <dt class="col-sm-3">Mood:</dt>
+                    <dd class="col-sm-9">${track.mood}</dd>
+
+                    ${track.tags ? `
+                    <dt class="col-sm-3">Tags:</dt>
+                    <dd class="col-sm-9">${track.tags}</dd>
+                    ` : ''}
+
+                    ${track.clipId ? `
+                    <dt class="col-sm-3">Clip ID:</dt>
+                    <dd class="col-sm-9"><code>${track.clipId}</code></dd>
+                    ` : ''}
+                </dl>
+
+                <h6>Generation Prompt:</h6>
+                <p class="text-muted small bg-light p-3 rounded">${track.promptUsed}</p>
+
+                ${track.metadata?.generationType ? `
+                <p><strong>Generation Type:</strong> ${track.metadata.generationType}</p>
+                ` : ''}
+
+                ${track.metadata?.totalTracks > 1 ? `
+                <p><strong>Track:</strong> ${track.metadata.trackNumber} of ${track.metadata.totalTracks}</p>
+                ` : ''}
+            </div>
+            <div class="col-md-4">
+                ${track.imageUrl ? `
+                <img src="${track.imageUrl}" class="img-fluid rounded mb-3" alt="Album Art">
+                ` : ''}
+
+                ${track.audioUrl ? `
+                <audio controls class="w-100 mb-3">
+                    <source src="${track.audioUrl}" type="audio/mpeg">
+                </audio>
+                ` : ''}
+
+                <div class="d-grid gap-2">
+                    ${track.audioUrl ? `
+                    <a href="${track.audioUrl}" class="btn btn-primary btn-sm" download>
+                        <i class="fas fa-download me-1"></i>Download Audio
+                    </a>
+                    ` : ''}
+
+                    ${track.videoUrl ? `
+                    <a href="${track.videoUrl}" class="btn btn-info btn-sm" download>
+                        <i class="fas fa-video me-1"></i>Download Video
+                    </a>
+                    ` : ''}
+                </div>
+            </div>
+        </div>
+    `;
+
+    modal.show();
+}
+
+function setupFilters() {
+    const searchInput = document.getElementById('searchTracks');
+    const genreFilter = document.getElementById('filterGenre');
+    const modelFilter = document.getElementById('filterModel');
+    const typeFilter = document.getElementById('filterType');
+    const sortSelect = document.getElementById('sortBy');
+
+    searchInput.addEventListener('input', filterAndSortTracks);
+    genreFilter.addEventListener('change', filterAndSortTracks);
+    modelFilter.addEventListener('change', filterAndSortTracks);
+    typeFilter.addEventListener('change', filterAndSortTracks);
+    sortSelect.addEventListener('change', filterAndSortTracks);
+}
+
+function filterAndSortTracks() {
+    const searchTerm = document.getElementById('searchTracks').value.toLowerCase();
+    const selectedGenre = document.getElementById('filterGenre').value;
+    const selectedModel = document.getElementById('filterModel').value;
+    const selectedType = document.getElementById('filterType').value;
+    const sortBy = document.getElementById('sortBy').value;
+
+    let filteredTracks = allTracks.filter(track => {
+        const matchesSearch = track.title.toLowerCase().includes(searchTerm) ||
+                            track.promptUsed.toLowerCase().includes(searchTerm) ||
+                            track.genre.toLowerCase().includes(searchTerm) ||
+                            track.tags.toLowerCase().includes(searchTerm);
+
+        const matchesGenre = !selectedGenre || track.genre === selectedGenre;
+        const matchesModel = !selectedModel || track.model === selectedModel;
+        const matchesType = !selectedType ||
+                          (selectedType === 'instrumental' && track.isInstrumental) ||
+                          (selectedType === 'vocal' && !track.isInstrumental);
+
+        return matchesSearch && matchesGenre && matchesModel && matchesType;
+    });
+
+    // Sort tracks
+    filteredTracks.sort((a, b) => {
+        switch (sortBy) {
+            case 'oldest':
+                return new Date(a.createdAt) - new Date(b.createdAt);
+            case 'title':
+                return a.title.localeCompare(b.title);
+            case 'duration':
+                return parseDuration(b.duration) - parseDuration(a.duration);
+            case 'newest':
+            default:
+                return new Date(b.createdAt) - new Date(a.createdAt);
+        }
+    });
+
+    renderTracks(filteredTracks);
+}
+
+function showEqualizer(trackId) {
+    // Placeholder for audio equalizer functionality
+    Swal.fire({
+        title: 'Audio Equalizer',
+        text: 'Audio equalizer feature coming soon!',
+        icon: 'info'
+    });
+}
+
+function refreshGallery() {
+    loadMusicGallery();
+}
+
+function getModelBadge(model) {
+    const badges = {
+        'V4_5': '<span class="model-badge">V4.5</span>',
+        'V4': '<span class="model-badge">V4</span>',
+        'V3_5': '<span class="model-badge">V3.5</span>',
+        'V3': '<span class="model-badge">V3</span>'
+    };
+    return badges[model] || `<span class="model-badge">${model}</span>`;
+}
+
+function showLoadingState() {
+    document.getElementById('loadingState').style.display = 'block';
+    document.getElementById('musicGallery').innerHTML = '';
+    document.getElementById('emptyState').style.display = 'none';
+}
+
+function hideLoadingState() {
+    document.getElementById('loadingState').style.display = 'none';
+}
+
+function showEmptyState() {
+    document.getElementById('emptyState').style.display = 'block';
+}
+
+function hideEmptyState() {
+    document.getElementById('emptyState').style.display = 'none';
+}
+
+// Video Creation Workflow Variables
+let currentVideoStep = 1;
+let maxVideoStep = 4;
+let videoWorkflowData = {};
+let youtubeChannels = [];
+
+// Step Navigation Functions
+function nextStep() {
+    if (currentVideoStep < maxVideoStep) {
+        // Validate current step before proceeding
+        if (validateCurrentStep()) {
+            hideCurrentStep();
+            currentVideoStep++;
+            showCurrentStep();
+            updateStepButtons();
+        }
+    }
+}
+
+function previousStep() {
+    if (currentVideoStep > 1) {
+        hideCurrentStep();
+        currentVideoStep--;
+        showCurrentStep();
+        updateStepButtons();
+    }
+}
+
+function showCurrentStep() {
+    document.getElementById(`step${currentVideoStep}`).style.display = 'block';
+
+    // Load data for specific steps
+    if (currentVideoStep === 4) {
+        loadYouTubeChannels();
+    }
+}
+
+function hideCurrentStep() {
+    document.getElementById(`step${currentVideoStep}`).style.display = 'none';
+}
+
+function updateStepButtons() {
+    const prevBtn = document.getElementById('prevStep');
+    const nextBtn = document.getElementById('nextStep');
+    const createBtn = document.getElementById('createVideoBtn');
+    const uploadBtn = document.getElementById('uploadVideoBtn');
+
+    prevBtn.style.display = currentVideoStep > 1 ? 'inline-block' : 'none';
+
+    if (currentVideoStep === 3) {
+        nextBtn.style.display = 'none';
+        createBtn.style.display = 'inline-block';
+        uploadBtn.style.display = 'none';
+    } else if (currentVideoStep === 4) {
+        nextBtn.style.display = 'none';
+        createBtn.style.display = 'none';
+        uploadBtn.style.display = 'inline-block';
+    } else {
+        nextBtn.style.display = 'inline-block';
+        createBtn.style.display = 'none';
+        uploadBtn.style.display = 'none';
+    }
+}
+
+function validateCurrentStep() {
+    if (currentVideoStep === 1) {
+        return videoWorkflowData.albumArt && videoWorkflowData.albumArt.success;
+    } else if (currentVideoStep === 2) {
+        return videoWorkflowData.metadata && videoWorkflowData.metadata.title;
+    }
+    return true;
+}
+
+// Step 1: Album Art Generation
+function generateAlbumArt() {
+    const track = currentTrackForVideo;
+    const style = document.getElementById('albumArtStyle').value;
+    const customPrompt = document.getElementById('albumArtPrompt').value;
+
+    // Build prompt for album art
+    let prompt = `16:9 aspect ratio album cover art for "${track.title}", ${track.genre} genre music, ${style} style`;
+    if (customPrompt) {
+        prompt += `, ${customPrompt}`;
+    }
+
+    // Show loading in preview
+    const preview = document.getElementById('albumArtPreview');
+    preview.innerHTML = `
+        <div class="spinner-border text-primary mb-2" role="status"></div>
+        <p class="mb-0 small">Generating album art...</p>
+    `;
+
+    // Call image generation API
+    fetch('/api/video/generate-image', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+            prompt: prompt,
+            aspect_ratio: '16:9',
+            style: style
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.image_url) {
+            // Success with image URL
+            videoWorkflowData.albumArt = {
+                success: true,
+                image_url: data.image_url,
+                image_id: data.image_id,
+                status: 'completed'
+            };
+
+            preview.innerHTML = `
+                <img src="${data.image_url}" class="img-fluid rounded" alt="Generated Album Art">
+                <p class="mb-0 small text-success mt-2">✅ Album art generated successfully!</p>
+                <p class="mb-0 small text-muted">Using ${data.model_used || 'AI'} model</p>
+            `;
+
+            // Automatically show next step
+            showNextStep();
+        } else {
+            preview.innerHTML = `
+                <i class="fas fa-exclamation-triangle fa-2x text-danger mb-2"></i>
+                <p class="mb-0 small text-danger">Generation failed: ${data.error || 'Unknown error'}</p>
+                <button class="btn btn-sm btn-outline-primary mt-2" onclick="generateAlbumArt()">
+                    Try Again
+                </button>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        preview.innerHTML = `
+            <i class="fas fa-exclamation-triangle fa-2x text-danger mb-2"></i>
+            <p class="mb-0 small text-danger">Connection error</p>
+        `;
+        Swal.fire('Error', 'Network error occurred', 'error');
+    });
+}
+
+// Show next step in video workflow
+function showNextStep() {
+    // Show step 2 after album art is generated
+    const step2 = document.getElementById('step2');
+    if (step2) {
+        step2.style.display = 'block';
+
+        // Scroll to step 2
+        step2.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+
+        console.log('✅ Showing Step 2: Generate Metadata');
+    }
+}
+
+// Step 2: Metadata Generation
+function generateMetadata() {
+    const track = currentTrackForVideo;
+    const audience = document.getElementById('targetAudience').value;
+    const lengthStyle = document.getElementById('videoLengthStyle').value;
+
+    // Show loading
+    document.getElementById('previewTitle').textContent = 'Generating...';
+    document.getElementById('previewTags').textContent = 'Generating...';
+    document.getElementById('previewDescription').textContent = 'Generating...';
+
+    // Call metadata generation API
+    fetch('/api/video/generate-metadata', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+            track_title: track.title,
+            genre: track.genre,
+            mood: track.mood,
+            is_instrumental: track.isInstrumental,
+            target_audience: audience,
+            length_style: lengthStyle,
+            prompt_used: track.promptUsed
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            videoWorkflowData.metadata = data.metadata;
+            document.getElementById('previewTitle').textContent = data.metadata.title;
+            document.getElementById('previewTags').textContent = data.metadata.tags.join(', ');
+            document.getElementById('previewDescription').textContent = data.metadata.description.substring(0, 100) + '...';
+        } else {
+            Swal.fire('Error', data.error || 'Failed to generate metadata', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        Swal.fire('Error', 'Network error occurred', 'error');
+    });
+}
+
+// Step 4: Load YouTube Channels
+function loadYouTubeChannels() {
+    const channelsList = document.getElementById('youtubeChannelsList');
+
+    fetch('/api/youtube/channels/list', {
+        credentials: 'same-origin'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            youtubeChannels = data.channels;
+            renderYouTubeChannels(data.channels);
+        } else {
+            channelsList.innerHTML = `
+                <div class="alert alert-warning">
+                    <h6>No YouTube Channels Found</h6>
+                    <p>You need to set up at least one YouTube channel to upload videos.</p>
+                    <a href="/youtube-channels" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i>Add YouTube Channel
+                    </a>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        channelsList.innerHTML = `
+            <div class="alert alert-danger">
+                <h6>Error Loading Channels</h6>
+                <p>Failed to load YouTube channels. Please try again.</p>
+            </div>
+        `;
+    });
+}
+
+function renderYouTubeChannels(channels) {
+    const channelsList = document.getElementById('youtubeChannelsList');
+
+    if (channels.length === 0) {
+        channelsList.innerHTML = `
+            <div class="alert alert-info">
+                <h6>No Channels Available</h6>
+                <p>Create a YouTube channel to upload videos.</p>
+                <a href="/youtube-channels" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i>Setup YouTube Channel
+                </a>
+            </div>
+        `;
+        return;
+    }
+
+    const channelsHtml = channels.map(channel => `
+        <div class="form-check border rounded p-3 mb-3">
+            <input class="form-check-input" type="radio" name="selectedChannel"
+                   id="channel_${channel.id}" value="${channel.id}">
+            <label class="form-check-label w-100" for="channel_${channel.id}">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">${channel.channel_name}</h6>
+                        <small class="text-muted">${channel.style || 'General'} • ${channel.subscribers || 0} subscribers</small>
+                    </div>
+                    <div class="text-end">
+                        <small class="text-muted">Schedule: ${channel.upload_schedule || 'Daily'}</small>
+                    </div>
+                </div>
+            </label>
+        </div>
+    `).join('');
+
+    channelsList.innerHTML = channelsHtml;
+}
+
+// Initialize video creation workflow
+function initializeVideoWorkflow() {
+    currentVideoStep = 1;
+    videoWorkflowData = {};
+
+    // Reset form elements
+    document.getElementById('albumArtStyle').value = 'modern';
+    document.getElementById('albumArtPrompt').value = '';
+    document.getElementById('targetAudience').value = 'general';
+    document.getElementById('videoLengthStyle').value = 'medium';
+    document.getElementById('videoStyle').value = 'album-art';
+    document.getElementById('videoQuality').value = '1080p';
+    document.getElementById('uploadSchedule').value = 'immediate';
+
+    // Show only first step
+    for (let i = 1; i <= maxVideoStep; i++) {
+        document.getElementById(`step${i}`).style.display = i === 1 ? 'block' : 'none';
+    }
+
+    // Reset preview areas
+    document.getElementById('albumArtPreview').innerHTML = `
+        <i class="fas fa-image fa-2x text-muted mb-2"></i>
+        <p class="mb-0 small text-muted">Album art will appear here</p>
+    `;
+    document.getElementById('previewTitle').textContent = '-';
+    document.getElementById('previewTags').textContent = '-';
+    document.getElementById('previewDescription').textContent = '-';
+
+    updateStepButtons();
+}
+
+// Upload schedule change handler
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadSchedule = document.getElementById('uploadSchedule');
+    const scheduleSection = document.getElementById('scheduleTimeSection');
+
+    if (uploadSchedule && scheduleSection) {
+        uploadSchedule.addEventListener('change', function() {
+            scheduleSection.style.display = this.value === 'scheduled' ? 'block' : 'none';
+        });
+    }
+});
+</script>
+{% endblock %}
